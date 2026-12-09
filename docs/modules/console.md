@@ -1,6 +1,6 @@
 # Консоль и сборка
 
-Ответственного назначить позже. Рабочие файлы — `src/console/console.h`, `src/console/console.cpp` и `src/main.cpp`. Этот участник готовит общий `src/common/types.h` после сверки контракта с командой.
+Ответственный — BishopFly. Рабочие файлы — `src/console/console.h`, `src/console/console.cpp` и `src/main.cpp`. Этот участник готовит общий `src/common/types.h` после сверки контракта с командой.
 
 В `console.h` подключаются `"common/types.h"`, `<iosfwd>`, `<random>`, `<string>`. Для объявлений с параметрами `Wallet&` и `Session&` достаточно предварительных объявлений классов. В `console.cpp` подключаются заголовки всех вызываемых модулей.
 

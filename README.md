@@ -9,10 +9,12 @@ Belbet — консольное казино на C++ с виртуальным�
 | GitHub | Модуль |
 | --- | --- |
 | [knyazin47](https://github.com/knyazin47) | Рулетка «777» |
+| [realDerevensh1na715](https://github.com/realDerevensh1na715) | Кошелёк |
+| [qwertufif](https://github.com/qwertufif) | История и статистика |
+| [streng228](https://github.com/streng228) | Кости |
+| [BishopFly](https://github.com/BishopFly) | Меню, консоль и сборка |
 
 **Скрам-мастер команды** — назначить позже.
-
-**Кошелёк** — назначить позже. Ответственных за кости, историю и статистику, консоль и сборку команда назначит позже.
 
 ## Документация
 

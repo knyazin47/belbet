@@ -7,10 +7,10 @@ Belbet — консольное казино на C++17 с виртуальны�
 | Модуль | Ответственный | Папка исходников | Задание |
 | --- | --- | --- | --- |
 | Рулетка «777» | knyazin47 | `src/roulette777/` | [Рулетка «777»](modules/roulette777.md) |
-| Кошелёк | Назначить позже | `src/wallet/` | [Кошелёк](modules/wallet.md) |
-| Кости | Назначить позже | `src/dice/` | [Кости](modules/dice.md) |
-| История и статистика | Назначить позже | `src/session/` | [История и статистика](modules/session.md) |
-| Консоль и сборка | Назначить позже | `src/console/` и `src/main.cpp` | [Консоль и сборка](modules/console.md) |
+| Кошелёк | realDerevensh1na715 | `src/wallet/` | [Кошелёк](modules/wallet.md) |
+| Кости | streng228 | `src/dice/` | [Кости](modules/dice.md) |
+| История и статистика | qwertufif | `src/session/` | [История и статистика](modules/session.md) |
+| Консоль и сборка | BishopFly | `src/console/` и `src/main.cpp` | [Консоль и сборка](modules/console.md) |
 
 Скрам-мастера назначить позже. Эту роль может взять один из участников вместе со своим модулем.
 
