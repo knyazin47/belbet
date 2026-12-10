@@ -27,6 +27,45 @@ GameOutcome evaluate777(Chips stake, int first, int second, int third);
 
 **Граница модуля.** Результат возвращается через `GameOutcome`. Консоль печатает барабаны и объявляет джекпот, кошелёк применяет выплату.
 
-**Готово, когда** `evaluate777` возвращает ожидаемые выплаты для `7 7 7`, `2 2 2`, `1 7 1` и `1 2 7`, а `play777` заполняет все три барабана допустимыми символами.
+## Диаграмма вариантов использования
+
+```mermaid
+flowchart LR
+    Console["Консоль"]
+    Test["Модульный тест"]
+
+    subgraph Module["Рулетка «777»"]
+        Spin(["Вращать барабаны"])
+        Evaluate(["Рассчитать выплату по символам"])
+        Spin -. включает .-> Evaluate
+    end
+
+    Console --- Spin
+    Test --- Evaluate
+```
+
+## Блок-схема раунда
+
+```mermaid
+flowchart TD
+    Start(["Начало"]) --> Draw["Выбрать три символа"]
+    Draw --> Triple{"Все три одинаковые?"}
+    Triple -- Да --> Seven{"Символ равен 7?"}
+    Seven -- Да --> Jackpot["Выплата 5 × ставка"]
+    Seven -- Нет --> Regular["Выплата 3 × ставка"]
+    Triple -- Нет --> Pair{"Есть два одинаковых?"}
+    Pair -- Да --> Refund["Возврат ставки"]
+    Pair -- Нет --> Loss["Выплата 0"]
+    Jackpot --> Result(["Вернуть GameOutcome"])
+    Regular --> Result
+    Refund --> Result
+    Loss --> Result
+```
+
+## Как проверить модуль
+
+Проверка T-01 охватывает все 64 комбинации при ставке 10.
+
+[Результат T-01](../testing.md).
 
 [Общий контракт](../contracts/types.md) · [Карта проекта](../specification.md)
