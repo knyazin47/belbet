@@ -1,0 +1,13 @@
+#pragma once
+
+#include "common/types.h"
+
+#include <random>
+
+// Консоль использует эти множители, когда показывает правила игры.
+inline constexpr Chips k777JackpotMultiplier = 5;
+inline constexpr Chips k777TripleMultiplier = 3;
+inline constexpr Chips k777PairMultiplier = 1;
+
+GameOutcome play777(Chips stake, std::mt19937& rng);
+GameOutcome evaluate777(Chips stake, int first, int second, int third);
