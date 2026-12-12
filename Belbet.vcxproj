@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{8F7CBF66-17EE-4EA1-BB11-C52CEE2C1612}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>Belbet</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="Belbet.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="src\common\types.h" />
+    <ClInclude Include="src\roulette777\roulette777.h" />
+    <ClInclude Include="src\wallet\wallet.h" />
+    <ClInclude Include="src\dice\dice.h" Condition="Exists('src\dice\dice.h')" />
+    <ClInclude Include="src\session\session.h" Condition="Exists('src\session\session.h')" />
+    <ClInclude Include="src\console\console.h" Condition="Exists('src\console\console.h')" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\roulette777\roulette777.cpp" />
+    <ClCompile Include="src\wallet\wallet.cpp" />
+    <ClCompile Include="src\dice\dice.cpp" Condition="Exists('src\dice\dice.cpp')" />
+    <ClCompile Include="src\session\session.cpp" Condition="Exists('src\session\session.cpp')" />
+    <ClCompile Include="src\console\console.cpp" Condition="Exists('src\console\console.cpp')" />
+    <ClCompile Include="src\main.cpp" Condition="Exists('src\main.cpp')" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets" />
+</Project>
