@@ -1,0 +1,59 @@
+name: Ошибка Belbet
+description: Описать воспроизводимую ошибку игры или сборки
+title: "[Ошибка] "
+body:
+  - type: dropdown
+    id: module
+    attributes:
+      label: Где произошла ошибка?
+      options:
+        - Меню и ввод
+        - Кошелёк
+        - Рулетка «777»
+        - Кости
+        - История и статистика
+        - Сборка или взаимодействие модулей
+        - Другое
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Версия кода и окружение
+      placeholder: Коммит или ветка, ОС, версия Visual Studio, Debug или Release, x64
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как повторить?
+      description: Укажите начальный баланс, команды, ставку и выпавшие значения. Для ошибки сборки укажите действия в IDE.
+      placeholder: |
+        1. Открыть…
+        2. Ввести…
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Что ожидалось по требованиям?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Что произошло?
+      description: Приведите вывод или приложите снимок без паролей и личных данных.
+    validations:
+      required: true
+  - type: input
+    id: related
+    attributes:
+      label: Связанные задача, история или тест
+      placeholder: Номер задачи, B-… или T-…
+  - type: checkboxes
+    id: blocking
+    attributes:
+      label: Влияние
+      options:
+        - label: Блокирует сборку или показ на лекции

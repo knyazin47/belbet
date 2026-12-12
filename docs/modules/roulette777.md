@@ -73,7 +73,7 @@ c++ -std=c++17 -Isrc src/roulette777/roulette777.cpp tests/roulette777_test.cpp 
 /tmp/belbet-roulette777-test
 ```
 
-При успехе тест завершается с кодом 0. Для запуска в Visual Studio добавьте эти два файла `.cpp` в отдельную консольную цель с C++17, путём к заголовкам `src/` и включёнными `assert` (конфигурация Debug). У теста своя функция `main`.
+При успехе тест завершается с кодом 0. В [общем решении Visual Studio](../visual-studio.md) назначьте `Roulette777Tests` запускаемым проектом и нажмите Ctrl+F5. У теста своя функция `main`.
 
 [Результат T-01](../testing.md).
 
