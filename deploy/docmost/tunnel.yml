@@ -1,0 +1,5 @@
+credentials-file: /run/secrets/tunnel.json
+ingress:
+  - hostname: belbet.hmara.by
+    service: http://gateway:8080
+  - service: http_status:404

@@ -1,0 +1,70 @@
+name: belbet
+x-logging: &logs
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "3"
+services:
+  db:
+    image: postgres:18-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+    environment:
+      POSTGRES_DB: docmost
+      POSTGRES_USER: docmost
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set a private database password}
+    volumes:
+      - postgres:/var/lib/postgresql
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "docmost", "-d", "docmost"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    restart: unless-stopped
+    logging: *logs
+  redis:
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    networks: [data]
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    restart: unless-stopped
+    logging: *logs
+  docmost:
+    image: docmost/docmost:0.98.1@sha256:8c3a61ab7a70e8101d2b851790cc17fc71b7eb394318e88ccce32d0782e9212c
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_URL: https://belbet.hmara.by
+      APP_SECRET: ${DOCMOST_SECRET:?Set a private application secret}
+      DATABASE_URL: postgresql://docmost:${DB_PASSWORD:?Set a private database password}@db:5432/docmost
+      REDIS_URL: redis://redis:6379
+      DISABLE_TELEMETRY: "true"
+    volumes:
+      - uploads:/app/data/storage
+    networks: [data, web]
+    restart: unless-stopped
+    logging: *logs
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      start_period: 60s
+      start_interval: 4s
+      timeout: 6s
+      retries: 4
+networks:
+  data:
+    internal: true
+  web:
+    internal: true
+volumes:
+  postgres:
+  uploads:
+  redis:
