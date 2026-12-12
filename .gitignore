@@ -1,0 +1,16 @@
+# Личные настройки Visual Studio
+.vs/
+*.vcxproj.user
+*.suo
+*.VC.db
+*.VC.opendb
+
+# Результаты сборки
+/build/
+/x64/
+/Debug/
+/Release/
+*.obj
+*.exe
+*.pdb
+*.ilk

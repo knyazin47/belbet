@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="common">
+      <UniqueIdentifier>{529FE62D-187F-47B4-99B6-5263430C607D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="roulette777">
+      <UniqueIdentifier>{DC0F06A4-2BAF-4ACA-BCF5-C47EF4DC7915}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="wallet">
+      <UniqueIdentifier>{5ADF750F-1C1E-4485-89CA-4310967E884E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="dice">
+      <UniqueIdentifier>{7D92604B-6809-49BE-87CA-3DD6F144A66A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="session">
+      <UniqueIdentifier>{646F35A6-DD83-49DE-B46B-48FC9F7FCB8B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="console">
+      <UniqueIdentifier>{DB4FE603-D46D-4BC4-BD68-C445485F02B8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="tests">
+      <UniqueIdentifier>{68C7C220-0D5A-4690-ADB7-B1E9A7517CD4}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\common\types.h">
+      <Filter>common</Filter>
+    </ClInclude>
+    <ClInclude Include="src\roulette777\roulette777.h">
+      <Filter>roulette777</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wallet\wallet.h">
+      <Filter>wallet</Filter>
+    </ClInclude>
+    <ClInclude Include="src\dice\dice.h" Condition="Exists('src\dice\dice.h')">
+      <Filter>dice</Filter>
+    </ClInclude>
+    <ClInclude Include="src\session\session.h" Condition="Exists('src\session\session.h')">
+      <Filter>session</Filter>
+    </ClInclude>
+    <ClInclude Include="src\console\console.h" Condition="Exists('src\console\console.h')">
+      <Filter>console</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\roulette777\roulette777.cpp">
+      <Filter>roulette777</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wallet\wallet.cpp">
+      <Filter>wallet</Filter>
+    </ClCompile>
+    <ClCompile Include="src\dice\dice.cpp" Condition="Exists('src\dice\dice.cpp')">
+      <Filter>dice</Filter>
+    </ClCompile>
+    <ClCompile Include="src\session\session.cpp" Condition="Exists('src\session\session.cpp')">
+      <Filter>session</Filter>
+    </ClCompile>
+    <ClCompile Include="src\console\console.cpp" Condition="Exists('src\console\console.cpp')">
+      <Filter>console</Filter>
+    </ClCompile>
+    <ClCompile Include="src\main.cpp" Condition="Exists('src\main.cpp')" />
+    <ClCompile Include="tests\startup_check.cpp" Condition="!Exists('src\main.cpp')">
+      <Filter>tests</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>
