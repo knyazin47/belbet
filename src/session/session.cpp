@@ -1,10 +1,5 @@
 #include "session/session.h"
 
-static RoundResult history[kHistoryCapacity];
-static RoundNumber total = 0;     // сколько раундов сыграно
-static Chips startBalance = 0;    // баланс до первого раунда
-static SessionSummary summary = {};
-
 static void count(Counters& c, Chips stake, Chips payout) {
     c.played++;
     if (payout > stake) {
@@ -16,42 +11,46 @@ static void count(Counters& c, Chips stake, Chips payout) {
     }
 }
 
-void sessionReset() {
+void Session::reset() {
     total = 0;
     startBalance = 0;
-    summary = SessionSummary();
+    stats = {};
 }
 
-RoundResult sessionRecord(RoundResult round) {
+RoundResult Session::record(RoundResult round) {
+    // Баланс до первого раунда нужен и после вытеснения этой записи.
     if (total == 0) {
         startBalance = round.balanceBefore;
     }
     total++;
     round.number = total;
 
-    count(summary.overall, round.stake, round.outcome.payout);
-    count(summary.byMode[(int)round.outcome.mode], round.stake, round.outcome.payout);
-    summary.netChips = round.balanceAfter - startBalance;
+    count(stats.overall, round.stake, round.outcome.payout);
+    count(stats.byMode[static_cast<int>(round.outcome.mode)], round.stake, round.outcome.payout);
+    stats.netChips = round.balanceAfter - startBalance;
 
+    // После заполнения массива очередной раунд заменяет самый старый.
     history[(total - 1) % kHistoryCapacity] = round;
     return round;
 }
 
-int sessionHistorySize() {
+int Session::historySize() const {
     if (total < kHistoryCapacity) {
-        return (int)total;
+        return static_cast<int>(total);
     }
     return kHistoryCapacity;
 }
 
-bool sessionGetRecent(int offset, RoundResult& out) {
-    if (offset < 0 || offset >= sessionHistorySize()) {
+bool Session::tryGetRecent(int offset, RoundResult& out) const {
+    if (offset < 0 || offset >= historySize()) {
         return false;
     }
-    out = history[(total - 1 - offset) % kHistoryCapacity];
+    // Отсчитываем от последней записи назад. Индекс уже проверен.
+    const RoundNumber index = total - 1 - static_cast<RoundNumber>(offset);
+    out = history[index % kHistoryCapacity];
     return true;
 }
 
-SessionSummary sessionSummary() {
-    return summary;
+SessionSummary Session::summary() const {
+    return stats;
 }
