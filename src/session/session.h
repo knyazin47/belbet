@@ -1,0 +1,34 @@
+#pragma once
+
+#include "common/types.h"
+
+inline constexpr int kHistoryCapacity = 20;
+
+struct Counters {
+    RoundNumber played;
+    RoundNumber wins;
+    RoundNumber refunds;
+    RoundNumber losses;
+};
+
+struct SessionSummary {
+    Counters overall;
+    Counters byMode[kGameModeCount];
+    Chips netChips;
+};
+
+class Session {
+public:
+    Session() = default;
+    void reset();
+    RoundResult record(RoundResult round);
+    int historySize() const;
+    bool tryGetRecent(int offset, RoundResult& out) const;
+    SessionSummary summary() const;
+
+private:
+    RoundResult history[kHistoryCapacity] = {};
+    RoundNumber total = 0;
+    Chips startBalance = 0;
+    SessionSummary stats = {};
+};
