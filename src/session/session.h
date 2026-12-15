@@ -17,8 +17,18 @@ struct SessionSummary {
     Chips netChips;
 };
 
-void sessionReset();
-RoundResult sessionRecord(RoundResult round);
-int sessionHistorySize();
-bool sessionGetRecent(int offset, RoundResult& out);
-SessionSummary sessionSummary();
+class Session {
+public:
+    Session() = default;
+    void reset();
+    RoundResult record(RoundResult round);
+    int historySize() const;
+    bool tryGetRecent(int offset, RoundResult& out) const;
+    SessionSummary summary() const;
+
+private:
+    RoundResult history[kHistoryCapacity] = {};
+    RoundNumber total = 0;
+    Chips startBalance = 0;
+    SessionSummary stats = {};
+};
