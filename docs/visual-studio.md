@@ -15,7 +15,6 @@
 | Модуль | Файлы |
 | --- | --- |
 | Кости | `src/dice/dice.h`, `src/dice/dice.cpp` |
-| Сессия | `src/session/session.h`, `src/session/session.cpp` |
 | Меню | `src/console/console.h`, `src/console/console.cpp` |
 | Запуск игры | `src/main.cpp` |
 
