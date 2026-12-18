@@ -10,7 +10,7 @@ inline constexpr Chips kMinStake = 10;
 inline constexpr Chips kMaxStake = 1000;
 
 enum class WalletStatus {
-    Ok, StakeOutOfRange, InsufficientFunds, InvalidPayout, BalanceOverflow
+    Ok, StakeOutOfRange, InsufficientFunds, InvalidPayout, BalanceOverflow, InvalidRoundState
 };
 
 class Wallet {
@@ -19,9 +19,11 @@ public:
     Chips balance() const;
     bool canPlay() const;
     WalletStatus checkStake(Chips stake) const;
+    WalletStatus beginRound(Chips stake);
+    WalletStatus finishRound(Chips payout);
     WalletStatus settleRound(Chips stake, Chips payout);
     void reset();
-    // В закрытой части класса хранится баланс типа Chips.
+    // В закрытой части хранятся баланс и ставка текущего раунда.
 };
 ```
 
@@ -29,10 +31,12 @@ public:
 | --- | --- |
 | `Wallet()` | Создаёт кошелёк со значением `kStartingBalance`. |
 | `balance` | Возвращает текущий баланс. |
-| `canPlay` | Возвращает `true`, если баланс не меньше `kMinStake`. |
-| `checkStake` | Возвращает `StakeOutOfRange` вне включительного диапазона `kMinStake`–`kMaxStake`, иначе `InsufficientFunds`, если ставка больше баланса, иначе `Ok`. Баланс сохраняется. |
-| `settleRound` | Сначала повторяет `checkStake` и сразу возвращает его статус при отказе. После `Ok` возвращает `InvalidPayout` при отрицательной выплате и `BalanceOverflow`, если итог не помещается в `Chips`. При успехе сохраняет `balanceBefore - stake + payout` и возвращает `Ok`. При любом отказе сохраняет прежний баланс. |
-| `reset` | Устанавливает баланс в `kStartingBalance`. |
+| `canPlay` | Возвращает `true`, если нет открытого раунда и баланс не меньше `kMinStake`. |
+| `checkStake` | Возвращает `InvalidRoundState` во время раунда, `StakeOutOfRange` вне диапазона от `kMinStake` до `kMaxStake` включительно, `InsufficientFunds` при нехватке фишек или `Ok`. Баланс сохраняется. |
+| `beginRound` | Вызывает `checkStake`. При успехе запоминает ставку и списывает её с баланса. |
+| `finishRound` | Зачисляет выплату и закрывает раунд. При отрицательной выплате (`InvalidPayout`) или переполнении (`BalanceOverflow`) возвращает исходную ставку. Без открытого раунда возвращает `InvalidRoundState` и сохраняет баланс. |
+| `settleRound` | Выполняет `beginRound` и при успехе сразу вызывает `finishRound`. Подходит для расчёта с уже известной выплатой. |
+| `reset` | Устанавливает баланс в `kStartingBalance` и обнуляет текущую ставку. |
 
 Проверку переполнения выполняют до сложения. После успешной проверки ставки остаток `balanceBefore - stake` неотрицателен. Сравните выплату с разницей между максимумом `Chips` и этим остатком.
 
