@@ -19,6 +19,8 @@ public:
     Wallet();
     Chips balance() const;
     bool canPlay() const;
+
+    // Проверить ставку можно до броска. Баланс меняется только при расчёте.
     WalletStatus checkStake(Chips stake) const;
     WalletStatus settleRound(Chips stake, Chips payout);
     void reset();

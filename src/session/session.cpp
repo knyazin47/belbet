@@ -1,17 +1,18 @@
 #include "session/session.h"
 
-static void count(Counters& c, Chips stake, Chips payout) {
-    c.played++;
+static void countResult(Counters& counters, Chips stake, Chips payout) {
+    counters.played++;
     if (payout > stake) {
-        c.wins++;
+        counters.wins++;
     } else if (payout == stake) {
-        c.refunds++;
+        counters.refunds++;
     } else {
-        c.losses++;
+        counters.losses++;
     }
 }
 
 void Session::reset() {
+    // При нулевом размере старые записи недоступны и будут перезаписаны.
     total = 0;
     startBalance = 0;
     stats = {};
@@ -25,11 +26,13 @@ RoundResult Session::record(RoundResult round) {
     total++;
     round.number = total;
 
-    count(stats.overall, round.stake, round.outcome.payout);
-    count(stats.byMode[static_cast<int>(round.outcome.mode)], round.stake, round.outcome.payout);
+    // Один исход учитываем в двух местах — за всю сессию и по режиму игры.
+    const int mode = static_cast<int>(round.outcome.mode);
+    countResult(stats.overall, round.stake, round.outcome.payout);
+    countResult(stats.byMode[mode], round.stake, round.outcome.payout);
     stats.netChips = round.balanceAfter - startBalance;
 
-    // После заполнения массива очередной раунд заменяет самый старый.
+    // Номера начинаются с 1, индексы с 0. Раунд 21 снова займёт ячейку 0.
     history[(total - 1) % kHistoryCapacity] = round;
     return round;
 }
@@ -45,7 +48,7 @@ bool Session::tryGetRecent(int offset, RoundResult& out) const {
     if (offset < 0 || offset >= historySize()) {
         return false;
     }
-    // Отсчитываем от последней записи назад. Индекс уже проверен.
+    // Сначала отсчитываем раунды назад, затем находим ячейку в массиве.
     const RoundNumber index = total - 1 - static_cast<RoundNumber>(offset);
     out = history[index % kHistoryCapacity];
     return true;

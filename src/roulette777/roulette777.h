@@ -9,5 +9,6 @@ inline constexpr Chips k777JackpotMultiplier = 5;
 inline constexpr Chips k777TripleMultiplier = 3;
 inline constexpr Chips k777PairMultiplier = 1;
 
+// play777 выбирает символы, evaluate777 позволяет проверить заданную комбинацию.
 GameOutcome play777(Chips stake, std::mt19937& rng);
 GameOutcome evaluate777(Chips stake, int first, int second, int third);
