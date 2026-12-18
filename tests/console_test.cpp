@@ -1,18 +1,12 @@
+#include "tests.h"
+
 #include "console/console.h"
 #include "session/session.h"
 #include "wallet/wallet.h"
-#include <cstdlib>
+
 #include <iostream>
 #include <limits>
 #include <sstream>
-
-// Проверки работают и в Release, где assert может быть отключён.
-static void check(bool passed, const char* message) {
-    if (!passed) {
-        std::cerr << "FAIL: " << message << '\n';
-        std::exit(1);
-    }
-}
 
 // Вводим команды как в консоли и сохраняем весь ответ программы.
 static std::string run(const std::string& commands, Wallet& wallet, Session& session,
@@ -23,7 +17,7 @@ static std::string run(const std::string& commands, Wallet& wallet, Session& ses
     return out.str();
 }
 
-int main() {
+void testConsole() {
     Chips value = 42;
     for (const char* text : {"", " ", "+", "10abc", "1.5", "9223372036854775808",
                              "-9223372036854775809"}) {

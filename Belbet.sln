@@ -4,7 +4,7 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Belbet", "Belbet.vcxproj", "{8F7CBF66-17EE-4EA1-BB11-C52CEE2C1612}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Roulette777Tests", "Roulette777Tests.vcxproj", "{725C945E-0397-4845-84D0-B1059633322D}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "BelbetTests", "BelbetTests.vcxproj", "{725C945E-0397-4845-84D0-B1059633322D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

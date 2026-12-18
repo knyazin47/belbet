@@ -1,17 +1,10 @@
+#include "tests.h"
+
 #include "session/session.h"
 
-#include <cstdlib>
 #include <iostream>
 
-// Останавливаемся на первой ошибке. Проверки работают и в Release.
-void check(bool ok, const char* message) {
-    if (!ok) {
-        std::cerr << "FAIL: " << message << '\n';
-        std::exit(1);
-    }
-}
-
-bool sameRound(const RoundResult& a, const RoundResult& b) {
+static bool sameRound(const RoundResult& a, const RoundResult& b) {
     return a.number == b.number && a.stake == b.stake &&
            a.balanceBefore == b.balanceBefore && a.balanceAfter == b.balanceAfter &&
            a.outcome.mode == b.outcome.mode && a.outcome.payout == b.outcome.payout &&
@@ -21,12 +14,12 @@ bool sameRound(const RoundResult& a, const RoundResult& b) {
            a.outcome.values[2] == b.outcome.values[2];
 }
 
-bool counts(const Counters& c, RoundNumber wins, RoundNumber refunds, RoundNumber losses) {
+static bool counts(const Counters& c, RoundNumber wins, RoundNumber refunds, RoundNumber losses) {
     return c.played == wins + refunds + losses &&
            c.wins == wins && c.refunds == refunds && c.losses == losses;
 }
 
-void checkInvalidIndex(const Session& session, int offset) {
+static void checkInvalidIndex(const Session& session, int offset) {
     // Если записи нет, функция должна оставить результат без изменений.
     const RoundResult original = {42, 10, 100, 140,
         {GameMode::Roulette777, 50, {7, 7, 7}, DicePrediction::NotApplicable}};
@@ -35,7 +28,7 @@ void checkInvalidIndex(const Session& session, int offset) {
     check(sameRound(out, original), "invalid index changed output");
 }
 
-void checkEmpty(const Session& session) {
+static void checkEmpty(const Session& session) {
     const SessionSummary stats = session.summary();
     check(session.historySize() == 0, "history must be empty");
     check(stats.netChips == 0, "empty session net must be 0");
@@ -47,10 +40,9 @@ void checkEmpty(const Session& session) {
     checkInvalidIndex(session, 0);
 }
 
-int main() {
+void testSession() {
     Session session;
     checkEmpty(session);
-    std::cout << "OK: empty session\n";
 
     // T-05. Ставка 10, при ничьей возвращается 10. Баланс остаётся 100.
     const RoundResult draw = {0, 10, 100, 100,
@@ -69,18 +61,13 @@ int main() {
         check(session.tryGetRecent(i, actual), "missing history entry");
         RoundResult expected = draw;
         expected.number = static_cast<RoundNumber>(21 - i);
-        if (!sameRound(actual, expected)) {
-            std::cerr << "FAIL: offset " << i << ", expected round " << expected.number
-                      << ", got " << actual.number << ". Check order and saved fields.\n";
-            return 1;
-        }
+        check(sameRound(actual, expected), "session history order or saved fields");
     }
     checkInvalidIndex(session, -1);
     checkInvalidIndex(session, 20);
     const SessionSummary totals = session.summary();
     check(counts(totals.overall, 0, 21, 0), "expected 21 refunds, including oldest round");
     check(totals.netChips == 0, "21 refunds must give net 0");
-    std::cout << "T-05 OK: history 21..2, played 21, refunds 21, net 0\n";
 
     // Проверяем независимость сессий и второй оборот кольцевого массива.
     Session other;
@@ -121,11 +108,9 @@ int main() {
     RoundResult expectedLoss = loss;
     expectedLoss.number = 2;
     check(sameRound(oldest, expectedLoss), "oldest visible round must be the lost duel");
-    std::cout << "OK: all 3 modes, net +30\n";
 
     session.reset();
     checkEmpty(session);
     check(session.record(draw).number == 1, "round number after reset must be 1");
-    std::cout << "OK: reset and restart at round 1\nALL TESTS PASSED\n";
-    return 0;
+    std::cout << "T-05 OK: history, totals by mode, reset and restart\n";
 }

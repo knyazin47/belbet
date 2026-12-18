@@ -13,7 +13,7 @@
   <PropertyGroup Label="Globals">
     <ProjectGuid>{725C945E-0397-4845-84D0-B1059633322D}</ProjectGuid>
     <Keyword>Win32Proj</Keyword>
-    <RootNamespace>Roulette777Tests</RootNamespace>
+    <RootNamespace>BelbetTests</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -36,18 +36,33 @@
     <Import Project="Belbet.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
     <ClCompile>
-      <UndefinePreprocessorDefinitions>NDEBUG;%(UndefinePreprocessorDefinitions)</UndefinePreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="src\common\types.h" />
     <ClInclude Include="src\roulette777\roulette777.h" />
+    <ClInclude Include="src\wallet\wallet.h" />
+    <ClInclude Include="src\dice\dice.h" />
+    <ClInclude Include="src\session\session.h" />
+    <ClInclude Include="src\console\console.h" />
+    <ClInclude Include="tests\tests.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\roulette777\roulette777.cpp" />
+    <ClCompile Include="src\wallet\wallet.cpp" />
+    <ClCompile Include="src\dice\dice.cpp" />
+    <ClCompile Include="src\session\session.cpp" />
+    <ClCompile Include="src\console\console.cpp" />
+    <ClCompile Include="tests\test_main.cpp" />
     <ClCompile Include="tests\roulette777_test.cpp" />
+    <ClCompile Include="tests\wallet_test.cpp" />
+    <ClCompile Include="tests\dice_test.cpp" />
+    <ClCompile Include="tests\session_test.cpp" />
+    <ClCompile Include="tests\integration_test.cpp" />
+    <ClCompile Include="tests\console_test.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
