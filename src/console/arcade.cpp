@@ -1,13 +1,13 @@
-#include "console/arcade.h"
-#include "console/terminal.h"
-#include "dice/dice.h"
-#include "roulette777/roulette777.h"
-#include "session/session.h"
-#include "wallet/wallet.h"
+#include "console/arcade.h"           // Объявления экранов автомата и размер страницы истории.
+#include "console/terminal.h"         // Размер окна и блокировка нажатий во время анимации.
+#include "dice/dice.h"                // Множитель выплаты в правилах костей.
+#include "roulette777/roulette777.h"  // Символы барабанов и множители выплат.
+#include "session/session.h"          // Данные раундов и счётчики для экрана истории.
+#include "wallet/wallet.h"            // Границы ставки и доступность кнопок.
 
-#include <chrono>
-#include <iostream>
-#include <thread>
+#include <chrono>    // Длительность кадра в миллисекундах.
+#include <iostream>  // Вывод текста, цветов и команд курсора через cout.
+#include <thread>    // Пауза между кадрами через sleep_for.
 
 namespace arcade {
 

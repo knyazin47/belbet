@@ -1,6 +1,6 @@
 #pragma once
 
-#include "common/types.h"
+#include "common/types.h"  // Тип Chips для баланса, ставки и выплаты.
 
 inline constexpr Chips kStartingBalance = 100;
 inline constexpr Chips kMinStake = 10;

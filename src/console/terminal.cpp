@@ -1,14 +1,14 @@
-#include "console/terminal.h"
+#include "console/terminal.h"  // Общий интерфейс клавиатуры и окна для Windows и Linux.
 
-#include <iostream>
+#include <iostream>  // Вывод команд терминала и отправка текста на экран через flush.
 
 #ifdef _WIN32
-#include <windows.h>
-#include <conio.h>
+#include <windows.h>    // Кодировка, размер окна и режимы консоли Windows.
+#include <conio.h>      // Чтение клавиши без Enter через _getwch в Windows.
 #else
-#include <sys/ioctl.h>
-#include <termios.h>
-#include <unistd.h>
+#include <sys/ioctl.h>  // Получение размеров окна через ioctl в Linux.
+#include <termios.h>    // Управление построчным вводом и показом нажатых клавиш.
+#include <unistd.h>     // Чтение байта через read и номера стандартных потоков.
 #endif
 
 namespace terminal {
