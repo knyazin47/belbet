@@ -3,6 +3,7 @@
 #include "roulette777/roulette777.h"
 #include "session/session.h"
 #include "wallet/wallet.h"
+
 #include <cctype>
 #include <istream>
 #include <ostream>
@@ -54,87 +55,6 @@ static bool readNumber(std::istream& in, std::ostream& out, const char* prompt, 
     }
 }
 
-void printMenu(Chips balance, std::ostream& out) {
-    out << "\n=== BELBET ===   Баланс: " << balance << '\n';
-    if (balance < kMinStake) {
-        out << "Для игры нужна новая сессия (пункт 4).\n";
-    } else {
-        out << "1. Рулетка 777\n2. Кости\n";
-    }
-    out << "3. История и статистика\n4. Новая сессия\n0. Выход\n";
-}
-
-static const char* modeName(GameMode mode) {
-    switch (mode) {
-        case GameMode::Roulette777: return "Рулетка 777";
-        case GameMode::DiceDuel: return "Дуэль";
-        case GameMode::DiceOverUnder: return "Выше или ниже семи";
-    }
-    return "Неизвестный режим";
-}
-
-void printRound(const RoundResult& round, std::ostream& out) {
-    const GameOutcome& game = round.outcome;
-    const int first = game.values[0];
-    const int second = game.values[1];
-    out << "\nРаунд №" << round.number << " | " << modeName(game.mode) << '\n';
-
-    if (game.mode == GameMode::Roulette777) {
-        out << "Барабаны: " << first << ' ' << second << ' ' << game.values[2] << '\n';
-        if (first == 7 && second == 7 && game.values[2] == 7) {
-            out << "Джекпот!\n";
-        }
-    } else if (game.mode == GameMode::DiceDuel) {
-        out << "Игрок: " << first << " | Дилер: " << second << '\n';
-    } else {
-        out << "Прогноз: "
-            << (game.prediction == DicePrediction::BelowSeven ? "ниже" : "выше")
-            << " семи | Кубики: " << first << " и " << second
-            << " | Сумма: " << first + second << '\n';
-    }
-
-    if (game.payout > round.stake) {
-        out << "Выигрыш";
-    } else if (game.payout == round.stake) {
-        out << "Возврат";
-    } else {
-        out << "Проигрыш";
-    }
-    out << " | Ставка: " << round.stake << " | Выплата: " << game.payout
-        << " | Баланс: " << round.balanceAfter << '\n';
-}
-
-static void printCounters(const char* name, const Counters& c, std::ostream& out) {
-    out << name << " | Раундов: " << c.played << " | Побед: " << c.wins
-        << " | Возвратов: " << c.refunds << " | Поражений: " << c.losses << '\n';
-}
-
-void printSessionReport(const Session& session, Chips balance, std::ostream& out) {
-    const SessionSummary stats = session.summary();
-    out << "\n=== Итоги сессии ===\nБаланс: " << balance << " | Чистый итог: ";
-    if (stats.netChips > 0) {
-        out << '+';
-    }
-    out << stats.netChips << '\n';
-    printCounters("Всего", stats.overall, out);
-    for (int i = 0; i < kGameModeCount; ++i) {
-        printCounters(modeName(static_cast<GameMode>(i)), stats.byMode[i], out);
-    }
-
-    if (session.historySize() == 0) {
-        out << "Раундов пока нет\n";
-        return;
-    }
-    // Смещение 0 соответствует последнему раунду.
-    out << "История от новых к старым (до " << kHistoryCapacity << " раундов)\n";
-    RoundResult round{};
-    for (int i = 0; i < session.historySize(); ++i) {
-        if (session.tryGetRecent(i, round)) {
-            printRound(round, out);
-        }
-    }
-}
-
 // false означает конец ввода. Ноль оставляем отдельной командой пользователя.
 static bool readChoice(std::istream& in, std::ostream& out, const char* prompt,
                        Chips maximum, Chips& choice) {
@@ -145,21 +65,6 @@ static bool readChoice(std::istream& in, std::ostream& out, const char* prompt,
         out << "Выберите пункт от 0 до " << maximum << ".\n";
     }
     return false;
-}
-
-static void printRules(GameMode mode, std::ostream& out) {
-    out << '\n' << modeName(mode) << ". Выплата включает ставку.\n";
-    if (mode == GameMode::Roulette777) {
-        out << "7 7 7 — x" << k777JackpotMultiplier << ", другая тройка — x"
-            << k777TripleMultiplier << ", пара — x" << k777PairMultiplier
-            << ", все разные — проигрыш.\n";
-    } else if (mode == GameMode::DiceDuel) {
-        out << "Ваш кубик больше — x" << kDiceWinMultiplier
-            << ", равен — возврат, меньше — проигрыш.\n";
-    } else {
-        out << "Угадали, выше сумма или ниже семи — x" << kDiceWinMultiplier
-            << ", сумма 7 — возврат, ошиблись — проигрыш.\n";
-    }
 }
 
 static void printWalletError(WalletStatus status, std::ostream& out) {
@@ -182,9 +87,10 @@ static void printWalletError(WalletStatus status, std::ostream& out) {
 }
 
 static bool readStake(std::istream& in, std::ostream& out, const Wallet& wallet, Chips& stake) {
-    out << "Баланс: " << wallet.balance() << " | Ставки от " << kMinStake
-        << " до " << kMaxStake << " в пределах баланса.\n";
-    while (readNumber(in, out, "Ставка (0 — назад): ", stake)) {
+    const Chips limit = wallet.balance() < kMaxStake ? wallet.balance() : kMaxStake;
+    out << "\n    Баланс: " << wallet.balance() << "    Ставка от " << kMinStake
+        << " до " << limit << " фишек.\n";
+    while (readNumber(in, out, "  Ставка (0 — назад) > ", stake)) {
         if (stake == 0) {
             return true;
         }
@@ -197,14 +103,70 @@ static bool readStake(std::istream& in, std::ostream& out, const Wallet& wallet,
     return false;
 }
 
+// Ноль отменяет выбор, а конец ввода завершает всю программу.
+static bool playRound(std::istream& in, std::ostream& out, Wallet& wallet,
+                      Session& session, std::mt19937& rng, GameMode mode) {
+    printRules(mode, out);
+    DicePrediction prediction = DicePrediction::NotApplicable;
+    if (mode == GameMode::DiceOverUnder) {
+        Chips choice = 0;
+        if (!readChoice(in, out, "  [1] Ниже   [2] Выше   [0] Назад  > ", 2, choice)) {
+            return false;
+        }
+        if (choice == 0) {
+            return true;
+        }
+        prediction = (choice == 1) ? DicePrediction::BelowSeven : DicePrediction::AboveSeven;
+    }
+
+    Chips stake = 0;
+    if (!readStake(in, out, wallet, stake)) {
+        return false;
+    }
+    if (stake == 0) {
+        return true;
+    }
+
+    // До проверки ставки генератор не используется. Отмена не меняет следующий бросок.
+    const Chips before = wallet.balance();
+    GameOutcome game{};
+    if (mode == GameMode::Roulette777) {
+        game = play777(stake, rng);
+    } else if (mode == GameMode::DiceDuel) {
+        game = playDiceDuel(stake, rng);
+    } else {
+        game = playDiceOverUnder(stake, prediction, rng);
+    }
+
+    // Обе игры передают выплату кошельку. В историю попадает только успешный расчёт.
+    const WalletStatus status = wallet.settleRound(stake, game.payout);
+    if (status != WalletStatus::Ok) {
+        printWalletError(status, out);
+        return true;
+    }
+    const RoundResult round = session.record({0, stake, before, wallet.balance(), game});
+    printRound(round, out);
+    return true;
+}
+
 int runConsole(std::istream& in, std::ostream& out, Wallet& wallet,
                Session& session, std::mt19937& rng) {
+    printWelcome(out);
     while (true) {
         printMenu(wallet.balance(), out);
         Chips choice = 0;
-        if (!readChoice(in, out, "Ваш выбор: ", 4, choice) || choice == 0) {
+        if (!readNumber(in, out, "  Ваш выбор > ", choice) || choice == 0) {
             break;
         }
+        if (choice < 0 || choice > 5) {
+            if (wallet.canPlay()) {
+                out << "  Выберите пункт от 0 до 5.\n";
+            } else {
+                out << "  Доступны пункты 3, 4, 5 и 0.\n";
+            }
+            continue;
+        }
+        startScreen(out);
         if (choice == 3) {
             printSessionReport(session, wallet.balance(), out);
             continue;
@@ -212,18 +174,26 @@ int runConsole(std::istream& in, std::ostream& out, Wallet& wallet,
         if (choice == 4) {
             wallet.reset();
             session.reset();
-            out << "Новая сессия началась.\n";
+            out << "\n  Новая сессия началась.\n";
+            continue;
+        }
+        if (choice == 5) {
+            out << "\n  Ставки от " << kMinStake << " до " << kMaxStake
+                << " фишек в пределах баланса.\n  Выплата включает ставку. Возврат сохраняет баланс.\n";
+            printRules(GameMode::Roulette777, out);
+            printRules(GameMode::DiceDuel, out);
+            printRules(GameMode::DiceOverUnder, out);
             continue;
         }
         if (!wallet.canPlay()) {
+            out << "  Недостаточно фишек. Доступны пункты 3, 4, 5 и 0.\n";
             continue;
         }
 
         GameMode mode = GameMode::Roulette777;
-        DicePrediction prediction = DicePrediction::NotApplicable;
         if (choice == 2) {
-            out << "1. Дуэль\n2. Выше или ниже семи\n0. Назад\n";
-            if (!readChoice(in, out, "Режим: ", 2, choice)) {
+            out << "\n  [1] Дуэль    [2] Выше или ниже семи    [0] Назад\n";
+            if (!readChoice(in, out, "  Режим > ", 2, choice)) {
                 break;
             }
             if (choice == 0) {
@@ -231,48 +201,13 @@ int runConsole(std::istream& in, std::ostream& out, Wallet& wallet,
             }
             mode = (choice == 1) ? GameMode::DiceDuel : GameMode::DiceOverUnder;
         }
-
-        printRules(mode, out);
-        if (mode == GameMode::DiceOverUnder) {
-            if (!readChoice(in, out, "1 — ниже, 2 — выше, 0 — назад: ", 2, choice)) {
-                break;
-            }
-            if (choice == 0) {
-                continue;
-            }
-            prediction = (choice == 1) ? DicePrediction::BelowSeven : DicePrediction::AboveSeven;
-        }
-
-        Chips stake = 0;
-        if (!readStake(in, out, wallet, stake)) {
+        if (!playRound(in, out, wallet, session, rng, mode)) {
             break;
         }
-        if (stake == 0) {
-            continue;
-        }
-
-        // Игра определяет выплату. Баланс изменяет только кошелёк.
-        const Chips before = wallet.balance();
-        GameOutcome game{};
-        if (mode == GameMode::Roulette777) {
-            game = play777(stake, rng);
-        } else if (mode == GameMode::DiceDuel) {
-            game = playDiceDuel(stake, rng);
-        } else {
-            game = playDiceOverUnder(stake, prediction, rng);
-        }
-
-        const WalletStatus status = wallet.settleRound(stake, game.payout);
-        if (status != WalletStatus::Ok) {
-            printWalletError(status, out);
-            continue;
-        }
-        // Номер выдаёт сессия, только когда расчёт прошёл успешно.
-        const RoundResult round = session.record({0, stake, before, wallet.balance(), game});
-        printRound(round, out);
     }
 
-    // Сюда попадаем и по команде 0, и при конце ввода на любом шаге.
+    // Выход через меню и конец ввода ведут к одному и тому же итогу.
     printSessionReport(session, wallet.balance(), out);
+    out << "\n  Спасибо за игру! До встречи в Belbet.\n";
     return 0;
 }
