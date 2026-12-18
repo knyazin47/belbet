@@ -11,7 +11,8 @@ enum class WalletStatus {
     StakeOutOfRange,
     InsufficientFunds,
     InvalidPayout,
-    BalanceOverflow
+    BalanceOverflow,
+    InvalidRoundState
 };
 
 class Wallet {
@@ -20,11 +21,13 @@ public:
     Chips balance() const;
     bool canPlay() const;
 
-    // Проверить ставку можно до броска. Баланс меняется только при расчёте.
     WalletStatus checkStake(Chips stake) const;
+    WalletStatus beginRound(Chips stake);
+    WalletStatus finishRound(Chips payout);
     WalletStatus settleRound(Chips stake, Chips payout);
     void reset();
 
 private:
     Chips balance_;
+    Chips pendingStake_ = 0;  // Между раундами ставка равна нулю.
 };
