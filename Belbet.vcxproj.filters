@@ -39,7 +39,13 @@
     <ClInclude Include="src\console\console.h">
       <Filter>console</Filter>
     </ClInclude>
+    <ClInclude Include="src\console\arcade.h">
+      <Filter>console</Filter>
+    </ClInclude>
     <ClInclude Include="src\console\display.h">
+      <Filter>console</Filter>
+    </ClInclude>
+    <ClInclude Include="src\console\terminal.h">
       <Filter>console</Filter>
     </ClInclude>
   </ItemGroup>
@@ -59,7 +65,13 @@
     <ClCompile Include="src\console\console.cpp">
       <Filter>console</Filter>
     </ClCompile>
+    <ClCompile Include="src\console\arcade.cpp">
+      <Filter>console</Filter>
+    </ClCompile>
     <ClCompile Include="src\console\display.cpp">
+      <Filter>console</Filter>
+    </ClCompile>
+    <ClCompile Include="src\console\terminal.cpp">
       <Filter>console</Filter>
     </ClCompile>
     <ClCompile Include="src\main.cpp" />
