@@ -79,6 +79,8 @@ static std::string walletError(WalletStatus status) {
             return "Ошибка игры. Выплата не может быть отрицательной.";
         case WalletStatus::BalanceOverflow:
             return "Выплата превысит допустимый баланс.";
+        case WalletStatus::InvalidRoundState:
+            return "Нарушен порядок расчёта раунда.";
         case WalletStatus::Ok:
             return "";
     }
@@ -135,8 +137,14 @@ static bool playTable(std::istream& in, std::ostream& out, Wallet& wallet,
             if (stake == 0) return true;
         }
 
-        // Результат выбираем один раз. В историю попадает только успешный расчёт.
+        // И первая ставка, и повтор списываются до розыгрыша.
         const Chips before = wallet.balance();
+        WalletStatus status = wallet.beginRound(stake);
+        if (status != WalletStatus::Ok) {
+            message = walletError(status);
+            return true;
+        }
+
         GameOutcome game{};
         if (mode == GameMode::Roulette777) {
             game = play777(stake, rng);
@@ -146,15 +154,20 @@ static bool playTable(std::istream& in, std::ostream& out, Wallet& wallet,
             game = playDiceOverUnder(stake, prediction, rng);
         }
 
-        const WalletStatus status = wallet.settleRound(stake, game.payout);
+        const bool screen = arcade::available();
+        if (screen) {
+            arcade::animate(game, session.summary().overall.played + 1, stake, wallet.balance());
+        }
+
+        // До остановки на табло виден остаток. В историю идёт только завершённый раунд.
+        status = wallet.finishRound(game.payout);
         if (status != WalletStatus::Ok) {
             message = walletError(status);
             return true;
         }
         const RoundResult round = session.record({0, stake, before, wallet.balance(), game});
-        const bool screen = arcade::available();
         if (screen) {
-            arcade::play(round);
+            arcade::result(round);
         } else {
             printRound(round, out);
             if (!terminal::interactive()) return true;

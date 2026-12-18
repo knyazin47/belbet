@@ -12,7 +12,8 @@ namespace arcade {
     void rules(Chips balance);
     void chooseDice(Chips balance);
     void stake(GameMode mode, DicePrediction prediction, Chips balance, const std::string& error);
-    void play(const RoundResult& round);
+    void animate(const GameOutcome& game, RoundNumber number, Chips stake, Chips balance);
+    void result(const RoundResult& round);
     inline constexpr int pageSize = 6;
     void reports(const Session& session, Chips balance);
     void history(const Session& session, Chips balance, int page);
