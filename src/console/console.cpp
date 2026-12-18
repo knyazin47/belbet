@@ -8,7 +8,10 @@
 #include <ostream>
 #include <stdexcept>
 
-bool tryParseNumber(const std::string& line, Chips& out) {
+// Меню и ставка должны различать ошибку записи числа и переполнение.
+enum class ParseStatus { Ok, Invalid, Overflow };
+
+static ParseStatus parseNumber(const std::string& line, Chips& out) {
     try {
         std::size_t end = 0;
         const Chips number = std::stoll(line, &end, 10);
@@ -16,15 +19,38 @@ bool tryParseNumber(const std::string& line, Chips& out) {
         // stoll прочитает 10 даже из "10abc". Проверяем остаток строки.
         for (std::size_t i = end; i < line.size(); ++i) {
             if (!std::isspace(static_cast<unsigned char>(line[i]))) {
-                return false;
+                return ParseStatus::Invalid;
             }
         }
         out = number;
-        return true;
+        return ParseStatus::Ok;
     } catch (const std::invalid_argument&) {
-        return false;
+        return ParseStatus::Invalid;
     } catch (const std::out_of_range&) {
-        return false;
+        return ParseStatus::Overflow;
+    }
+}
+
+bool tryParseNumber(const std::string& line, Chips& out) {
+    return parseNumber(line, out) == ParseStatus::Ok;
+}
+
+static bool readNumber(std::istream& in, std::ostream& out, const char* prompt, Chips& value) {
+    std::string line;
+    while (true) {
+        out << prompt;
+        if (!std::getline(in, line)) {
+            return false;
+        }
+        const ParseStatus status = parseNumber(line, value);
+        if (status == ParseStatus::Ok) {
+            return true;
+        }
+        if (status == ParseStatus::Overflow) {
+            out << "Число слишком большое по модулю. Введите меньше цифр.\n";
+        } else {
+            out << "Введите целое число.\n";
+        }
     }
 }
 
@@ -112,17 +138,13 @@ void printSessionReport(const Session& session, Chips balance, std::ostream& out
 // false означает конец ввода. Ноль оставляем отдельной командой пользователя.
 static bool readChoice(std::istream& in, std::ostream& out, const char* prompt,
                        Chips maximum, Chips& choice) {
-    std::string line;
-    while (true) {
-        out << prompt;
-        if (!std::getline(in, line)) {
-            return false;
-        }
-        if (tryParseNumber(line, choice) && choice >= 0 && choice <= maximum) {
+    while (readNumber(in, out, prompt, choice)) {
+        if (choice >= 0 && choice <= maximum) {
             return true;
         }
-        out << "Введите целое число от 0 до " << maximum << ".\n";
+        out << "Выберите пункт от 0 до " << maximum << ".\n";
     }
+    return false;
 }
 
 static void printRules(GameMode mode, std::ostream& out) {
@@ -162,16 +184,7 @@ static void printWalletError(WalletStatus status, std::ostream& out) {
 static bool readStake(std::istream& in, std::ostream& out, const Wallet& wallet, Chips& stake) {
     out << "Баланс: " << wallet.balance() << " | Ставки от " << kMinStake
         << " до " << kMaxStake << " в пределах баланса.\n";
-    std::string line;
-    while (true) {
-        out << "Ставка (0 — назад): ";
-        if (!std::getline(in, line)) {
-            return false;
-        }
-        if (!tryParseNumber(line, stake)) {
-            out << "Введите целое число.\n";
-            continue;
-        }
+    while (readNumber(in, out, "Ставка (0 — назад): ", stake)) {
         if (stake == 0) {
             return true;
         }
@@ -181,6 +194,7 @@ static bool readStake(std::istream& in, std::ostream& out, const Wallet& wallet,
         }
         printWalletError(status, out);
     }
+    return false;
 }
 
 int runConsole(std::istream& in, std::ostream& out, Wallet& wallet,
