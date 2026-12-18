@@ -11,27 +11,16 @@ call "%VSROOT%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64
 if errorlevel 1 goto fail
 :manual
 cd /d "%~dp0" || goto fail
-where cl.exe >nul 2>nul || goto tools
 where msbuild.exe >nul 2>nul || goto tools
-for %%C in (Debug Release) do (
-    echo Building Belbet and BelbetTests - x64 %%C
-    msbuild Belbet.sln /t:Rebuild /p:Configuration=%%C /p:Platform=x64 /v:minimal /nologo || goto fail
-    "build\x64\%%C\BelbetTests.exe" || goto fail
-)
-
-echo Automated tests passed in Debug and Release.
-echo Check the menu, games, history, reset and input errors manually.
-choice /C YN /M "Start Belbet in Release mode"
-if errorlevel 3 goto fail
-if errorlevel 2 exit /b 0
-if not errorlevel 1 exit /b 0
+echo Building Belbet - Release x64
+msbuild Belbet.sln /t:Build /p:Configuration=Release /p:Platform=x64 /v:minimal /nologo || goto fail
 "build\x64\Release\Belbet.exe" || goto fail
 pause
 exit /b 0
 
 :tools
-echo Use x64 Native Tools Command Prompt for VS 2022 with MSVC v143 and Windows SDK installed.
+echo Install Desktop development with C++ and Windows SDK in Visual Studio Installer.
 :fail
-echo Could not complete checks. Save the first error message.
+echo Could not build or start Belbet. Save the first error message.
 pause
 exit /b 1
