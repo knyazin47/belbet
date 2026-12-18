@@ -1,4 +1,4 @@
-#include "roulette777.h"
+#include "roulette777/roulette777.h"
 
 GameOutcome evaluate777(Chips stake, int first, int second, int third) {
     Chips payout = 0;
@@ -26,7 +26,7 @@ GameOutcome play777(Chips stake, std::mt19937& rng) {
     constexpr int symbols[symbolCount] = {1, 2, 3, 7};
     std::uniform_int_distribution<int> pickIndex(0, symbolCount - 1);
 
-    // Для каждого барабана делаем отдельный выбор из того же массива.
+    // Выбираем индекс, а не число от 1 до 7. У всех четырёх символов равные шансы.
     const int first = symbols[pickIndex(rng)];
     const int second = symbols[pickIndex(rng)];
     const int third = symbols[pickIndex(rng)];

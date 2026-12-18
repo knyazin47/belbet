@@ -1,4 +1,4 @@
-#include "dice.h"
+#include "dice/dice.h"
 
 GameOutcome evaluateDiceDuel(Chips stake, int playerDie, int dealerDie) {
     Chips payout = 0;
@@ -20,6 +20,7 @@ GameOutcome evaluateDiceDuel(Chips stake, int playerDie, int dealerDie) {
 
 GameOutcome playDiceDuel(Chips stake, std::mt19937& rng) {
     std::uniform_int_distribution<int> roll(1, 6);
+    // Порядок важен для дуэли. Первый бросок принадлежит игроку.
     const int playerDie = roll(rng);
     const int dealerDie = roll(rng);
 
@@ -38,7 +39,6 @@ GameOutcome evaluateDiceOverUnder(Chips stake, DicePrediction prediction, int fi
         payout = stake * kDiceWinMultiplier;
     }
 
-    // Сохраняем оба броска и прогноз для вывода и истории раунда.
     return {
         GameMode::DiceOverUnder,
         payout,

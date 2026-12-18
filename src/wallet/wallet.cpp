@@ -1,4 +1,5 @@
 #include "wallet/wallet.h"
+
 #include <limits>
 
 Wallet::Wallet() : balance_(kStartingBalance) {}
@@ -22,7 +23,7 @@ WalletStatus Wallet::checkStake(Chips stake) const {
 }
 
 WalletStatus Wallet::settleRound(Chips stake, Chips payout) {
-    WalletStatus status = checkStake(stake);
+    const WalletStatus status = checkStake(stake);
     if (status != WalletStatus::Ok) {
         return status;
     }
@@ -31,9 +32,11 @@ WalletStatus Wallet::settleRound(Chips stake, Chips payout) {
         return WalletStatus::InvalidPayout;
     }
 
+    // Ставка уже входит в выплату, поэтому сначала вычитаем её из баланса.
     const Chips remainder = balance_ - stake;
     const Chips maxChips = std::numeric_limits<Chips>::max();
 
+    // Проверяем, поместится ли выплата в Chips, до сложения.
     if (payout > maxChips - remainder) {
         return WalletStatus::BalanceOverflow;
     }
@@ -45,7 +48,3 @@ WalletStatus Wallet::settleRound(Chips stake, Chips payout) {
 void Wallet::reset() {
     balance_ = kStartingBalance;
 }
-
-/*• Защита от переполнения (BalanceOverflow): В методе settleRound проверка выполняется строго до сложения через сравнение payout с разницей между максимумом типа Chips (std::numeric_limits<Chips>::max()) и остатком balance_ - stake.
-• Атомарность при ошибках: Любой возврат статуса ошибки (StakeOutOfRange, InsufficientFunds, InvalidPayout, BalanceOverflow) происходит до изменения поля balance_, поэтому исходный баланс гарантированно сохраняется.
-• Обработка крайних случаев: При проигрыше (payout == 0) баланс корректно уменьшается на размер ставки (вплоть до 0), а при возврате (payout == stake) — остаётся неизменным.*/
