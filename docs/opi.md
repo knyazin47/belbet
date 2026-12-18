@@ -95,7 +95,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | B-01, B-07 | BishopFly · [Консоль](modules/console.md) | В [готовом решении](visual-studio.md) подготовить `main.cpp` и меню. Подключить раунд, отчёт и совместный сброс. | T-06–T-09 |
 | B-02, B-07 | realDerevensh1na715 · [Кошелёк](modules/wallet.md) | [Код принят](https://github.com/knyazin47/belbet/pull/1). Добавить обе схемы, проверить расчёт и сброс из меню. | T-02, T-06–T-08 |
-| B-03 | knyazin47 · [«777»](modules/roulette777.md) | [Код принят](https://github.com/knyazin47/belbet/pull/2). Обе схемы готовы. Проверить показ выплаты и запись раунда в приложении. | T-01, T-06, T-07 |
+| B-03 | knyazin47 · [«777»](modules/roulette777.md) | [Код принят](https://github.com/knyazin47/belbet/pull/2). Обе схемы и [таблица выплат](modules/roulette777.md) готовы. Проверить показ выплаты и запись раунда в приложении. | T-01, T-06, T-07 |
 | B-04, B-07 | qwertufif · [Сессия](modules/session.md) | [Код принят](https://github.com/knyazin47/belbet/pull/13). T-05 пройден. Проверить историю и сброс из меню. | T-05–T-07, T-09 |
 | B-05, B-06 | streng228 · [Кости](modules/dice.md) | Реализовать дуэль и прогноз, проверить ничью и сумму 7. | T-03, T-04, T-06, T-07, T-09 |
 
