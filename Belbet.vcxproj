@@ -45,17 +45,17 @@
     <ClInclude Include="src\common\types.h" />
     <ClInclude Include="src\roulette777\roulette777.h" />
     <ClInclude Include="src\wallet\wallet.h" />
-    <ClInclude Include="src\dice\dice.h" Condition="Exists('src\dice\dice.h')" />
-    <ClInclude Include="src\session\session.h" Condition="Exists('src\session\session.h')" />
-    <ClInclude Include="src\console\console.h" Condition="Exists('src\console\console.h')" />
+    <ClInclude Include="src\dice\dice.h" />
+    <ClInclude Include="src\session\session.h" />
+    <ClInclude Include="src\console\console.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\roulette777\roulette777.cpp" />
     <ClCompile Include="src\wallet\wallet.cpp" />
-    <ClCompile Include="src\dice\dice.cpp" Condition="Exists('src\dice\dice.cpp')" />
-    <ClCompile Include="src\session\session.cpp" Condition="Exists('src\session\session.cpp')" />
-    <ClCompile Include="src\console\console.cpp" Condition="Exists('src\console\console.cpp')" />
-    <ClCompile Include="src\main.cpp" Condition="Exists('src\main.cpp')" />
+    <ClCompile Include="src\dice\dice.cpp" />
+    <ClCompile Include="src\session\session.cpp" />
+    <ClCompile Include="src\console\console.cpp" />
+    <ClCompile Include="src\main.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
