@@ -1,4 +1,4 @@
-#include "roulette777/roulette777.h"
+#include "roulette777/roulette777.h"  // Символы барабанов, множители выплат и объявления функций игры.
 
 GameOutcome evaluate777(Chips stake, int first, int second, int third) {
     Chips payout = 0;

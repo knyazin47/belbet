@@ -1,11 +1,11 @@
-#include "console/display.h"
-#include "dice/dice.h"
-#include "roulette777/roulette777.h"
-#include "session/session.h"
-#include "wallet/wallet.h"
+#include "console/display.h"          // Объявления функций текстового меню и отчёта.
+#include "dice/dice.h"                // Множитель выигрыша в правилах костей.
+#include "roulette777/roulette777.h"  // Множители выплат и проверка джекпота.
+#include "session/session.h"          // Счётчики и последние раунды для отчёта.
+#include "wallet/wallet.h"            // Минимальная ставка для доступа к играм.
 
-#include <iomanip>
-#include <ostream>
+#include <iomanip>  // Выравнивание столбцов отчёта через setw.
+#include <ostream>  // Запись текста и чисел в поток через оператор <<.
 
 // Вывод без позиционирования курсора для маленьких окон и перенаправления в файл.
 static const char line[] = "  ------------------------------------------------------\n";

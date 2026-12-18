@@ -1,8 +1,8 @@
 #pragma once
 
-#include "common/types.h"
+#include "common/types.h"  // Баланс, режим игры, прогноз и результат раунда.
 
-#include <string>
+#include <string>  // Текст подсказок и ошибок на экране.
 
 class Session;
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "common/types.h"
+#include "common/types.h"  // Номер раунда, результат, фишки и количество режимов.
 
 inline constexpr int kHistoryCapacity = 20;
 

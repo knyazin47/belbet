@@ -5,7 +5,7 @@ namespace terminal {
     void open();
     void close();
     bool interactive();
-    bool fitScreen(int width, int height, int& left, int& top);
+    bool windowSize(int& columns, int& rows);
     void beginAnimation();
     void endAnimation();
     int readDigit();

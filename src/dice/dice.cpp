@@ -1,4 +1,4 @@
-#include "dice/dice.h"
+#include "dice/dice.h"  // Объявления функций игры в кости и множитель выигрыша.
 
 GameOutcome evaluateDiceDuel(Chips stake, int playerDie, int dealerDie) {
     Chips payout = 0;
