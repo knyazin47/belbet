@@ -172,14 +172,25 @@ static bool playTable(std::istream& in, std::ostream& out, Wallet& wallet,
     return true;
 }
 
-static bool showHistory(const Session& session, Chips balance, std::ostream& out) {
-    int page = 0;
-    while (arcade::available()) {
-        arcade::history(session, balance, page, false);
-        const int key = terminal::readDigit();
-        if (key <= 0) return key == 0;
-        if (key == 1 && (page + 1) * arcade::pageSize < session.historySize()) ++page;
-        if (key == 2 && page > 0) --page;
+static bool showReports(std::istream& in, std::ostream& out, const Session& session, Chips balance) {
+    if (arcade::available()) {
+        arcade::reports(session, balance);
+        Chips choice = 0;
+        if (!readChoice(in, out, "", 2, choice)) return false;
+        if (choice == 0) return true;
+
+        int page = 0;
+        while (arcade::available()) {
+            if (choice == 2) {
+                arcade::statistics(session, balance, false);
+                return readChoice(in, out, "", 0, choice);
+            }
+            arcade::history(session, balance, page);
+            const int key = terminal::readDigit();
+            if (key <= 0) return key == 0;
+            if (key == 1 && (page + 1) * arcade::pageSize < session.historySize()) ++page;
+            if (key == 2 && page > 0) --page;
+        }
     }
     printSessionReport(session, balance, out);
     return true;
@@ -204,7 +215,7 @@ int runConsole(std::istream& in, std::ostream& out, Wallet& wallet,
             break;
         }
         if (choice == 3) {
-            if (!showHistory(session, wallet.balance(), out)) break;
+            if (!showReports(in, out, session, wallet.balance())) break;
             continue;
         }
         if (choice == 4) {
@@ -215,7 +226,7 @@ int runConsole(std::istream& in, std::ostream& out, Wallet& wallet,
         }
         if (choice == 5) {
             if (arcade::available()) {
-                arcade::rules();
+                arcade::rules(wallet.balance());
                 if (!readChoice(in, out, "", 0, choice)) break;
             } else {
                 out << "\n  Ставки от " << kMinStake << " до " << kMaxStake
@@ -247,7 +258,7 @@ int runConsole(std::istream& in, std::ostream& out, Wallet& wallet,
     }
 
     if (arcade::available()) {
-        arcade::history(session, wallet.balance(), 0, true);
+        arcade::statistics(session, wallet.balance(), true);
     } else {
         printSessionReport(session, wallet.balance(), out);
         out << "\n  Спасибо за игру! До встречи в Belbet.\n";
