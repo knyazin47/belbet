@@ -17,7 +17,8 @@ using std::to_string;
 // Координаты отсчитываем от стекла. Над ним вывеска, под ним панель управления.
 static constexpr int width = 49;
 static constexpr int height = 13;
-static int left, top, signHeight, slope;
+static int left, top, slope;
+static bool compact = false;
 static bool redraw = true;
 
 static const char* blue = "\033[38;2;55;109;203m";
@@ -29,6 +30,7 @@ static const char* mint = "\033[38;2;94;249;177m";
 static const char* muted = "\033[38;2;146;165;200m";
 static const char* glass = "\033[48;2;7;13;27m";
 static const char* panel = "\033[48;2;32;51;84m";
+static const char* front = "\033[48;2;19;47;96m";
 static const char* shade = "\033[38;2;9;18;39m";
 
 bool available() {
@@ -45,16 +47,20 @@ bool available() {
     if (columns != lastColumns || rows != lastRows) {
         lastColumns = columns;
         lastRows = rows;
-        signHeight = rows >= 25 ? 5 : 3;
+        compact = rows < 25;
         slope = columns >= 72 ? 2 : 1;
         left = (columns - width) / 2;
-        top = (rows - height - signHeight - 6) / 2 + signHeight;
+        // В низком окне экономим строку над вывеской и пустую строку над кнопками.
+        const int signHeight = compact ? 4 : 5;
+        const int panelHeight = compact ? 5 : 6;
+        top = (rows - height - signHeight - panelHeight) / 2 + signHeight;
         redraw = true;
     }
     return true;
 }
 
 static void moveTo(int row, int column) {
+    if (compact && row > height) --row;
     std::cout << "\033[" << top + row + 1 << ';' << left + column + 1 << 'H';
 }
 
@@ -82,35 +88,49 @@ static void waitFrame(int ms) {
 }
 
 static void marquee(bool first) {
+    // Полублоки дают семь пиксельных строк в четырёх строках терминала.
+    // У обеих B верхняя, средняя и нижняя перекладины одинаковой толщины.
     const char* logo[] = {
-        "▄▄▄▄   ▄▄▄▄▄  ▄      ▄▄▄▄   ▄▄▄▄▄  ▄▄▄▄▄",
-        "█   █  █      █      █   █  █        █  ",
-        "████   █▀▀▀   █      ████   █▀▀▀     █  ",
-        "█   █  █      █      █   █  █        █  ",
-        "▀▀▀▀   ▀▀▀▀▀  ▀▀▀▀▀  ▀▀▀▀   ▀▀▀▀▀    ▀  "
+        "█▀▀▀▀▄ █▀▀▀▀▀ █      █▀▀▀▀▄ █▀▀▀▀▀ ▀▀█▀▀",
+        "█▄▄▄▄▀ █▄▄▄▄  █      █▄▄▄▄▀ █▄▄▄▄    █  ",
+        "█    █ █      █      █    █ █        █  ",
+        "▀▀▀▀▀  ▀▀▀▀▀▀ ▀▀▀▀▀▀ ▀▀▀▀▀  ▀▀▀▀▀▀   ▀  "
     };
-    const char* compact[] = {
-        "█▀▀▄  █▀▀▀  █     █▀▀▄  █▀▀▀  ▀▀█▀▀",
-        "█▀▀▄  █▀▀   █     █▀▀▄  █▀▀     █  ",
-        "▀▀▀   ▀▀▀▀  ▀▀▀▀  ▀▀▀   ▀▀▀▀    ▀  "
+    const char* compactLogo[] = {
+        "▄▄▄▄▄  ▄▄▄▄▄▄ ▄      ▄▄▄▄▄  ▄▄▄▄▄▄ ▄▄▄▄▄",
+        "█    █ █      █      █    █ █        █  ",
+        "█▀▀▀▀▄ █▀▀▀▀  █      █▀▀▀▀▄ █▀▀▀▀    █  ",
+        "█▄▄▄▄▀ █▄▄▄▄▄ █▄▄▄▄▄ █▄▄▄▄▀ █▄▄▄▄▄   █  "
     };
-    std::cout << "\033[48;2;64;21;40m";
-    for (int i = 0; i < signHeight; ++i) {
-        const int row = i - signHeight;
-        const int middle = signHeight / 2;
-        put(row, 0, white, string(width, ' '));
-        const char* light = i < middle ? white : i == middle ? gold : red;
-        center(row, light, signHeight == 5 ? logo[i] : compact[i]);
-        const char* stripe = i == middle ? " * " : i < middle ? "▄▄▄" : "▀▀▀";
-        put(row, 0, light, stripe);
-        put(row, width - 3, light, stripe);
-        if (first) waitFrame(55);
+    const char* lights[] = {white, gold, "\033[38;2;255;148;74m", red};
+    const char* band = "\033[48;2;64;21;40m";
+    if (!compact) {
+        put(-5, -3, blue, "█");
+        std::cout << band;
+        for (int x = 0; x < width + 4; ++x) std::cout << "▀";
+        std::cout << "█";
     }
+    for (int i = 0; i < 4; ++i) {
+        const int row = i - 4;
+        const char* color = lights[i];
+        // В низком окне рамка занимает верхнюю половину первой строки букв.
+        if (compact && i == 0) {
+            put(row, -3, "\033[48;2;55;109;203m", string(width + 6, ' '));
+        } else {
+            put(row, 0, band, string(width, ' '));
+        }
+        center(row, color, compact ? compactLogo[i] : logo[i]);
+        const char* stripe = i == 1 ? " * " : i == 0 ? "▄▄▄" : "▀▀▀";
+        put(row, 0, color, stripe);
+        put(row, width - 3, color, stripe);
+        if (first) waitFrame(65);
+    }
+    std::cout << "\033[49m";
 }
 
 static void shell(bool first) {
     std::cout << "\033[0m\033[2J";
-    for (int row = -signHeight; row < height; ++row) {
+    for (int row = -4; row < height; ++row) {
         put(row, -3, blue, "█");
         std::cout << cyan << "▌" << shade << "█";
         put(row, width, shade, "█");
@@ -119,7 +139,7 @@ static void shell(bool first) {
     marquee(first);
 
     // К передней кромке панель расходится в обе стороны. Снизу виден её торец.
-    for (int i = 0; i < 5; ++i) {
+    for (int i = compact ? 1 : 0; i < 5; ++i) {
         const int side = 3 + (slope == 2 ? i * 2 : i / 2);
         put(height + i, -side, "\033[49m", "");
         std::cout << cyan << (slope == 2 ? "▄█" : "█")
@@ -127,18 +147,32 @@ static void shell(bool first) {
                   << "\033[49m" << blue << (slope == 2 ? "█▄" : "█");
     }
     const int edge = slope == 2 ? 11 : 5;
-    put(height + 5, -edge, "\033[48;2;19;47;96m", string(width + 2 * edge, ' '));
-    center(height + 5, blue, "≡ ≡ ≡ ≡                         ≡ ≡ ≡ ≡");
+    put(height + 5, -edge, front, string(width + 2 * edge, ' '));
+    put(height + 5, 2 - edge, blue, "≡ ≡ ≡ ≡");
     center(height + 5, shade, "▐███████▌");
     center(height + 5, red, "━━━");
 }
 
-static void cabinet(bool first = false) {
+// Счётчик фишек занимает нижний правый угол корпуса на всех экранах.
+static void showBalance(Chips balance) {
+    const string amount = to_string(balance);
+    const int right = width + (slope == 2 ? 11 : 5) - 1;
+    const int length = static_cast<int>(amount.size());
+    const int digits = length < 6 ? 6 : length;
+    // Освобождаем место под 19 цифр Chips, знак доллара и отступы.
+    put(height + 5, right - 23, front, string(23, ' '));
+    std::cout << glass;
+    put(height + 5, right - digits - 4, gold, "\033[7m $ \033[27m");
+    std::cout << glass << mint << string(digits - length, ' ') << amount << ' ';
+}
+
+static void cabinet(Chips balance, bool first = false) {
     std::cout << "\033[?25l";
     if (redraw) {
         shell(first);
         redraw = false;
     }
+    showBalance(balance);
     // Между играми оставляем вывеску и боковины на месте.
     static const string blank(width, ' ');
     std::cout << panel;
@@ -147,15 +181,13 @@ static void cabinet(bool first = false) {
     for (int row = 0; row < height; ++row) put(row, 0, "", blank);
 }
 
-static void button(int slot, const string& key, const string& label, int row = height + 2) {
-    // Координаты трёх групп кнопок одинаковы во всех режимах.
-    static const int columns[] = {0, 18, 35};
+static void button(int x, const string& key, const string& label, int row = height + 2) {
     const int size = cells(key) + 2;
-    const int x = columns[slot];
     const bool back = key[0] == '0';
-    const char* color = back ? red : slot == 1 ? cyan : gold;
+    const bool secondary = key == "2" || key == "5";
+    const char* color = back ? red : secondary ? cyan : gold;
     const char* shadow = back ? "\033[38;2;139;48;63m" :
-        slot == 1 ? "\033[38;2;17;110;148m" : "\033[38;2;160;88;29m";
+        secondary ? "\033[38;2;17;110;148m" : "\033[38;2;160;88;29m";
     std::cout << panel;
     put(row, x, color, "\033[7m " + key + " \033[27m ");
     std::cout << white << label;
@@ -164,32 +196,65 @@ static void button(int slot, const string& key, const string& label, int row = h
     std::cout << glass;
 }
 
+// В ширину команды входят три клетки клавиши, пробел и подпись.
 static void choices(const string& first, const string& second) {
-    if (!first.empty()) button(0, "1", first);
-    if (!second.empty()) button(1, "2", second);
-    button(2, "0", "В меню");
+    const string labels[] = {first, second, "В меню"};
+    const char* keys[] = {"1", "2", "0"};
+    const int gap = 4;
+    int total = 0;
+    for (const string& label : labels) {
+        if (label.empty()) continue;
+        if (total > 0) total += gap;
+        total += 4 + cells(label);
+    }
+    int x = (width - total) / 2;
+    for (int i = 0; i < 3; ++i) {
+        if (labels[i].empty()) continue;
+        button(x, keys[i], labels[i]);
+        x += 4 + cells(labels[i]) + gap;
+    }
 }
 
-static void heading(const string& title, Chips balance) {
-    put(0, 1, cyan, title);
-    const string amount = "Баланс  " + to_string(balance);
-    put(0, width - 1 - cells(amount), mint, amount);
+static void menuButton(int row) {
+    button((width - 10) / 2, "0", "В меню", row);
+}
+
+static string gameName(GameMode mode, DicePrediction prediction) {
+    if (mode == GameMode::Roulette777) return "РУЛЕТКА 777";
+    if (mode == GameMode::DiceDuel) return "ДУЭЛЬ";
+    if (prediction == DicePrediction::BelowSeven) return "НИЖЕ 7";
+    if (prediction == DicePrediction::AboveSeven) return "ВЫШЕ 7";
+    return "СУММА ДВУХ КУБИКОВ";
+}
+
+static void meter(int column, const char* color, const string& label, const string& value) {
+    put(0, column, color, "\033[7m " + label + " \033[27m");
+    const int padding = 12 - cells(label) - cells(value);
+    std::cout << panel << white << string(padding > 0 ? padding : 1, ' ')
+              << value << ' ' << glass;
+}
+
+// В каждой строке слева условие, справа выплата вместе со ставкой.
+static void rule(int row, const string& condition, const char* color, const string& payout) {
+    put(row, 3, white, condition);
+    put(row, 28, muted, "→");
+    put(row, 32, color, payout);
 }
 
 static void payouts(GameMode mode, int row) {
     if (mode == GameMode::Roulette777) {
-        center(row, gold, "777   ×" + to_string(k777JackpotMultiplier)
-            + "     Тройка   ×" + to_string(k777TripleMultiplier)
-            + "     Пара   ×" + to_string(k777PairMultiplier));
-        center(row + 1, white, "Три разных символа — проигрыш");
+        rule(row,     "Три семёрки", mint, "Ставка ×" + to_string(k777JackpotMultiplier));
+        rule(row + 1, "Другая тройка", mint, "Ставка ×" + to_string(k777TripleMultiplier));
+        rule(row + 2, "Две одинаковые цифры", gold, "Возврат");
+        rule(row + 3, "Все цифры разные", red, "Проигрыш");
     } else if (mode == GameMode::DiceDuel) {
-        center(row, gold, "Ваш кубик больше   ×" + to_string(kDiceWinMultiplier)
-            + "     Ничья   возврат");
-        center(row + 1, white, "Кубик дилера больше — проигрыш");
+        rule(row,     "У вас больше очков", mint, "Ставка ×" + to_string(kDiceWinMultiplier));
+        rule(row + 1, "Ничья", gold, "Возврат");
+        rule(row + 2, "У дилера больше очков", red, "Проигрыш");
     } else {
-        center(row, gold, "Верный прогноз   ×" + to_string(kDiceWinMultiplier)
-            + "     Сумма 7   возврат");
-        center(row + 1, white, "Ошибка в прогнозе — проигрыш");
+        rule(row,     "Прогноз верный", mint, "Ставка ×" + to_string(kDiceWinMultiplier));
+        rule(row + 1, "Сумма равна 7", gold, "Возврат");
+        rule(row + 2, "Прогноз неверный", red, "Проигрыш");
     }
 }
 
@@ -219,7 +284,7 @@ static const char* digit(int value, int row) {
 }
 
 void menu(Chips balance, bool first, const string& message) {
-    cabinet(first);
+    cabinet(balance, first);
     center(1, white, "Добро пожаловать в Belbet");
     for (int i = 0; i < 3; ++i) {
         const char* color = i == 1 ? gold : red;
@@ -230,15 +295,19 @@ void menu(Chips balance, bool first, const string& message) {
     }
     put(6, 3, gold, "+");
     put(6, 45, gold, "+");
-    center(11, mint, "БАЛАНС   " + to_string(balance));
     if (balance >= kMinStake) {
         button(0, "1", "Рулетка 777", 14);
-        button(1, "2", "Кости", 14);
+        button(18, "2", "Кости", 14);
+        button(35, "3", "Итоги", 14);
+        button(0, "4", "Новая сессия", 16);
+        button(18, "5", "Правила", 16);
+        button(35, "0", "Выход", 16);
+    } else {
+        button(5, "3", "Итоги", 14);
+        button(26, "4", "Новая сессия", 14);
+        button(5, "5", "Правила", 16);
+        button(26, "0", "Выход", 16);
     }
-    button(2, "3", "История", 14);
-    button(0, "4", "Новая сессия", 16);
-    button(1, "5", "Правила", 16);
-    button(2, "0", "Выход", 16);
     if (balance < kMinStake) {
         center(12, red, "Мало фишек. Начните новую сессию");
     } else if (!message.empty()) {
@@ -246,46 +315,53 @@ void menu(Chips balance, bool first, const string& message) {
     }
 }
 
-void rules() {
-    cabinet();
-    center(0, cyan, "РУЛЕТКА 777");
-    payouts(GameMode::Roulette777, 1);
-    center(4, cyan, "КОСТИ   /   ДУЭЛЬ");
-    payouts(GameMode::DiceDuel, 5);
-    center(8, cyan, "КОСТИ   /   ВЫШЕ ИЛИ НИЖЕ 7");
-    payouts(GameMode::DiceOverUnder, 9);
-    center(12, mint, "Ставка " + to_string(kMinStake) + "–" + to_string(kMaxStake)
-        + " в пределах баланса");
-    std::cout << panel;
-    center(14, white, "Выплата включает ставку. Возврат сохраняет баланс.");
-    button(1, "0", "В меню", 16);
+static void ruleTitle(int row, const string& title) {
+    put(row, 0, panel, string(width, ' '));
+    center(row, cyan, title);
+    std::cout << glass;
 }
 
-static void window(int x, const char* color) {
-    put(1, x, color, "╔═════════════╗");
-    for (int row = 2; row <= 8; ++row) {
+void rules(Chips balance) {
+    cabinet(balance);
+    ruleTitle(0, "РУЛЕТКА 777");
+    payouts(GameMode::Roulette777, 1);
+    ruleTitle(5, "КОСТИ   /   ДУЭЛЬ");
+    payouts(GameMode::DiceDuel, 6);
+    ruleTitle(9, "КОСТИ   /   ВЫШЕ ИЛИ НИЖЕ 7");
+    payouts(GameMode::DiceOverUnder, 10);
+    std::cout << panel;
+    center(14, white, "Ставка " + to_string(kMinStake) + "–" + to_string(kMaxStake)
+        + ". Выплата включает ставку.");
+    menuButton(16);
+}
+
+static void window(int x, const char* color, int y = 1) {
+    put(y, x, color, "╔═════════════╗");
+    for (int row = y + 1; row <= y + 7; ++row) {
         moveTo(row, x);
-        std::cout << (row == 5 ? "▶" : "║");
+        std::cout << (row == y + 4 ? "▶" : "║");
         moveTo(row, x + 14);
-        std::cout << (row == 5 ? "◀" : "║");
+        std::cout << (row == y + 4 ? "◀" : "║");
     }
-    moveTo(9, x);
+    moveTo(y + 8, x);
     std::cout << "╚═════════════╝";
 }
 
-static void reel(int x, int position, const char* color) {
+static void reel(int x, int position, const char* color, int y = 1) {
     std::cout << color;
     for (int row = 0; row < 7; ++row) {
         const int line = position + row;
         const int index = (k777SymbolCount - 1 + line / 8) % k777SymbolCount;
-        moveTo(row + 2, x + 3);
+        moveTo(y + row + 1, x + 3);
         std::cout << digit(k777Symbols[index], line % 8);
     }
 }
 
 static void spin(const GameOutcome& game) {
     // При паре на первых барабанах третий крутится дольше. Результат уже рассчитан.
-    const int stop[] = {28, 48, game.values[0] == game.values[1] ? 96 : 68};
+    const bool pair = game.values[0] == game.values[1];
+    // После второй остановки остаётся 100 кадров (4,5 с) при паре и 20 без неё.
+    const int stop[] = {28, 48, pair ? 148 : 68};
     int distance[3] = {};
     for (int i = 0; i < 3; ++i) {
         int symbol = 0;
@@ -293,7 +369,8 @@ static void spin(const GameOutcome& game) {
             ++symbol;
         }
         // Полные обороты и остаток пути от стартовой семёрки до нужной цифры.
-        distance[i] = 8 * ((2 + i) * k777SymbolCount + (symbol + 1) % k777SymbolCount);
+        const int turns = pair && i == 2 ? 8 : 2 + i;
+        distance[i] = 8 * (turns * k777SymbolCount + (symbol + 1) % k777SymbolCount);
     }
     int previous[3] = {};
     for (int frame = 1; frame <= stop[2]; ++frame) {
@@ -325,18 +402,14 @@ static void die(int x, int value, const char* color) {
     std::cout << lower[value];
 }
 
-static void dice(GameMode mode, DicePrediction prediction) {
+static void dice(GameMode mode) {
     window(5, cyan);
     window(29, cyan);
     die(5, 5, white);
     die(29, 3, white);
     if (mode == GameMode::DiceDuel) {
-        put(10, 10, cyan, "Игрок");
-        put(10, 34, cyan, "Дилер");
-    } else if (prediction != DicePrediction::NotApplicable) {
-        put(10, 5, cyan, prediction == DicePrediction::BelowSeven ? "Прогноз  < 7" : "Прогноз  > 7");
-    } else {
-        center(10, cyan, "Какой будет сумма двух кубиков?");
+        put(2, 10, cyan, "Игрок");
+        put(2, 34, cyan, "Дилер");
     }
 }
 
@@ -352,45 +425,46 @@ static void roll(const GameOutcome& game) {
     }
     die(29, game.values[1], gold);
     if (game.mode == GameMode::DiceOverUnder) {
-        put(10, 32, mint, "Сумма  " + to_string(game.values[0] + game.values[1]));
+        center(10, mint, "Сумма  " + to_string(game.values[0] + game.values[1]));
     }
 }
 
 void chooseDice(Chips balance) {
-    cabinet();
-    heading("КОСТИ", balance);
-    dice(GameMode::DiceDuel, DicePrediction::NotApplicable);
+    cabinet(balance);
+    center(0, cyan, "КОСТИ");
+    dice(GameMode::DiceDuel);
     center(11, white, "Дуэль   /   Чей кубик больше?");
     center(12, white, "Прогноз   /   Сумма выше или ниже семи?");
     choices("Дуэль", "Прогноз");
 }
 
-static void table(GameMode mode, DicePrediction prediction) {
-    cabinet();
+static void table(GameMode mode, bool betting) {
     if (mode == GameMode::Roulette777) {
+        // Перед ставкой поднимаем окна на строку, чтобы уместить четыре условия.
+        const int y = betting ? 0 : 1;
         for (int x = 0; x <= 34; x += 17) {
-            window(x, cyan);
-            reel(x, 0, white);
+            window(x, cyan, y);
+            reel(x, 0, white, y);
         }
     } else {
-        dice(mode, prediction);
+        dice(mode);
     }
 }
 
 void stake(GameMode mode, DicePrediction prediction, Chips balance, const string& error) {
     // Длинная ошибочная строка могла выйти за границы панели и сдвинуть окно.
     if (!error.empty()) redraw = true;
-    table(mode, prediction);
-    heading(mode == GameMode::Roulette777 ? "РУЛЕТКА 777" :
-            mode == GameMode::DiceDuel ? "ДУЭЛЬ" : "ПРОГНОЗ", balance);
-    payouts(mode, 11);
+    cabinet(balance);
+    table(mode, true);
+    center(0, cyan, " " + gameName(mode, prediction) + " ");
+    payouts(mode, mode == GameMode::Roulette777 ? 9 : 10);
     if (mode == GameMode::DiceOverUnder && prediction == DicePrediction::NotApplicable) {
         choices("Ниже 7", "Выше 7");
         return;
     }
     const Chips limit = balance < kMaxStake ? balance : kMaxStake;
     button(0, "Enter", "Играть", 16);
-    button(2, "0+Enter", "Меню", 16);
+    button(35, "0+Enter", "Меню", 16);
     std::cout << panel;
     if (!error.empty()) center(15, red, error);
     put(14, 4, gold, "Ставка  " + to_string(kMinStake) + "–" + to_string(limit) + "    > ");
@@ -404,8 +478,11 @@ static string signedChips(Chips chips) {
 void play(const RoundResult& round) {
     const GameOutcome& game = round.outcome;
     terminal::beginAnimation();
-    table(game.mode, game.prediction);
-    center(0, white, "Раунд " + to_string(round.number) + "      Ставка " + to_string(round.stake));
+    cabinet(round.balanceBefore);
+    table(game.mode, false);
+    meter(0, cyan, "РАУНД", to_string(round.number));
+    center(0, white, gameName(game.mode, game.prediction));
+    meter(34, gold, "СТАВКА", to_string(round.stake));
     waitFrame(180);
     if (game.mode == GameMode::Roulette777) {
         spin(game);
@@ -424,7 +501,8 @@ void play(const RoundResult& round) {
     } else {
         center(11, red, "ПРОИГРЫШ   " + signedChips(change));
     }
-    center(12, white, "Выплата   " + to_string(game.payout) + "      Баланс   " + to_string(round.balanceAfter));
+    center(12, white, "Выплата   " + to_string(game.payout));
+    showBalance(round.balanceAfter);
 
     const bool repeat = round.balanceAfter >= round.stake;
     const bool canPlay = round.balanceAfter >= kMinStake;
@@ -438,10 +516,10 @@ void play(const RoundResult& round) {
 
 static void counters(int row, const string& label, const Counters& count) {
     put(row, 1, white, label);
-    put(row, 13, white, to_string(count.played));
-    put(row, 22, mint, to_string(count.wins));
-    put(row, 31, gold, to_string(count.refunds));
-    put(row, 42, red, to_string(count.losses));
+    put(row, 11, white, to_string(count.played));
+    put(row, 19, mint, to_string(count.wins));
+    put(row, 28, gold, to_string(count.refunds));
+    put(row, 39, red, to_string(count.losses));
 }
 
 static void historyRow(int row, const RoundResult& round) {
@@ -464,37 +542,56 @@ static void historyRow(int row, const RoundResult& round) {
     put(row, 41, white, to_string(round.balanceAfter));
 }
 
-void history(const Session& session, Chips balance, int page, bool final) {
-    cabinet();
+void reports(const Session& session, Chips balance) {
+    cabinet(balance);
     const SessionSummary stats = session.summary();
-    heading(final ? "ИТОГИ СЕССИИ" : "ИСТОРИЯ", balance);
-    put(1, 1, cyan, "Игра        Раунды   Победы   Возвраты   Потери");
-    counters(2, "777", stats.byMode[static_cast<int>(GameMode::Roulette777)]);
-    counters(3, "Дуэль", stats.byMode[static_cast<int>(GameMode::DiceDuel)]);
-    counters(4, "Прогноз", stats.byMode[static_cast<int>(GameMode::DiceOverUnder)]);
-    counters(5, "Всего", stats.overall);
+    center(1, gold, "ИТОГИ СЕССИИ");
+    center(3, white, "Раундов  " + to_string(stats.overall.played)
+        + "       Итог  " + signedChips(stats.netChips));
+    center(6, cyan, "ИСТОРИЯ РАУНДОВ");
+    center(7, white, "Ставки, результаты и баланс после каждой игры");
+    center(10, cyan, "СТАТИСТИКА ПО ИГРАМ");
+    center(11, white, "Победы, возвраты и поражения за всю сессию");
+    choices("История", "Статистика");
+}
+
+void history(const Session& session, Chips balance, int page) {
+    cabinet(balance);
+    center(1, gold, "ИСТОРИЯ РАУНДОВ");
     const int pages = (session.historySize() + pageSize - 1) / pageSize;
     if (pages == 0) {
-        center(9, muted, "Раундов пока нет");
+        center(6, muted, "Раундов пока нет");
     } else {
-        put(6, 1, cyan, "№     Игра     Исход   Ставка  Итог     Баланс");
+        put(3, 1, cyan, "№     Игра     Исход   Ставка  Итог     Баланс");
         RoundResult round{};
         for (int i = 0; i < pageSize && session.tryGetRecent(page * pageSize + i, round); ++i) {
-            historyRow(7 + i, round);
+            historyRow(5 + i, round);
         }
     }
 
     std::cout << panel;
-    string summary = "Итог   " + signedChips(stats.netChips);
-    if (!final && pages > 1) summary += "       " + to_string(page + 1) + " / " + to_string(pages);
-    center(14, gold, summary);
+    if (pages > 1) center(14, gold, to_string(page + 1) + " / " + to_string(pages));
+    if (page > 0) button(1, "2", "Назад", 16);
+    menuButton(16);
+    if (page + 1 < pages) button(38, "1", "Дальше", 16);
+}
+
+void statistics(const Session& session, Chips balance, bool final) {
+    cabinet(balance);
+    const SessionSummary stats = session.summary();
+    center(1, gold, final ? "ИТОГИ СЕССИИ" : "СТАТИСТИКА ПО ИГРАМ");
+    put(3, 1, cyan, "Игра      Раунды  Победы   Возвраты   Поражения");
+    counters(5, "777", stats.byMode[static_cast<int>(GameMode::Roulette777)]);
+    counters(6, "Дуэль", stats.byMode[static_cast<int>(GameMode::DiceDuel)]);
+    counters(7, "Прогноз", stats.byMode[static_cast<int>(GameMode::DiceOverUnder)]);
+    counters(9, "Всего", stats.overall);
+    center(11, gold, "Итог сессии   " + signedChips(stats.netChips));
     if (final) {
-        center(16, white, "Спасибо за игру!");
+        std::cout << panel;
+        center(15, white, "Спасибо за игру!");
         put(height + 6, -3, "\033[0m\033[?25h", "");
     } else {
-        if (page + 1 < pages) button(0, "1", "Старше", 16);
-        if (page > 0) button(1, "2", "Новее", 16);
-        button(2, "0", "В меню", 16);
+        menuButton(15);
     }
 }
 
