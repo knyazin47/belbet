@@ -95,16 +95,17 @@ void printRound(const RoundResult& round, std::ostream& out) {
     out << "\n    ";
     if (game.payout > round.stake) {
         if (game.mode == GameMode::Roulette777 && game.payout == k777JackpotMultiplier * round.stake) {
-            out << "Джекпот! ";
+            out << "Джекпот!";
+        } else {
+            out << "Выигрыш";
         }
-        out << "Выигрыш  +" << game.payout - round.stake;
+        out << " | +" << game.payout;
     } else if (game.payout == round.stake) {
-        out << "Возврат ставки";
+        out << "Возврат ставки | +" << game.payout;
     } else {
-        out << "Проигрыш  " << game.payout - round.stake;
+        out << "Проигрыш | " << game.payout - round.stake;
     }
-    out << "\n    Ставка: " << round.stake << "    Выплата: " << game.payout
-        << "\n    Баланс: " << round.balanceBefore << " - " << round.stake
+    out << "\n    Баланс: " << round.balanceBefore << " - " << round.stake
         << " + " << game.payout << " = " << round.balanceAfter << '\n';
 }
 
