@@ -1,8 +1,8 @@
 #pragma once
 
-#include "common/types.h"
+#include "common/types.h"  // Типы ставки, прогноза и результата броска.
 
-#include <random>
+#include <random>  // Генератор mt19937 и равновероятный выбор грани от 1 до 6.
 
 // Победителю возвращается двойная ставка, включая саму ставку.
 inline constexpr Chips kDiceWinMultiplier = 2;

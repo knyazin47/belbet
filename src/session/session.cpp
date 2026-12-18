@@ -1,4 +1,4 @@
-#include "session/session.h"
+#include "session/session.h"  // Класс Session, размер истории и счётчики по режимам.
 
 static void countResult(Counters& counters, Chips stake, Chips payout) {
     counters.played++;

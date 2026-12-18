@@ -1,8 +1,8 @@
 #pragma once
 
-#include "common/types.h"
+#include "common/types.h"  // Типы ставки и результата вращения.
 
-#include <random>
+#include <random>  // Генератор mt19937 и равновероятный выбор индекса символа.
 
 // Игра и анимация показывают одни и те же четыре символа.
 inline constexpr int k777SymbolCount = 4;

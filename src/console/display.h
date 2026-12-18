@@ -1,8 +1,8 @@
 #pragma once
 
-#include "common/types.h"
+#include "common/types.h"  // Типы баланса, режима игры и результата раунда.
 
-#include <iosfwd>
+#include <iosfwd>  // Объявление ostream для параметров функций вывода.
 
 class Session;
 

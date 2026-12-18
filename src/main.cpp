@@ -1,10 +1,10 @@
-#include "console/console.h"
-#include "console/terminal.h"
-#include "session/session.h"
-#include "wallet/wallet.h"
+#include "console/console.h"   // Запуск главного меню через runConsole.
+#include "console/terminal.h"  // Настройка консоли при старте и восстановление при выходе.
+#include "session/session.h"   // Общая история раундов и статистика игрока.
+#include "wallet/wallet.h"     // Кошелёк с начальным балансом.
 
-#include <iostream>
-#include <random>
+#include <iostream>  // Стандартные потоки ввода и вывода игры.
+#include <random>    // Начальное значение и общий генератор случайных чисел.
 
 int main() {
     terminal::open();

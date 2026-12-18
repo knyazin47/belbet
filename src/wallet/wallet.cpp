@@ -1,6 +1,6 @@
-#include "wallet/wallet.h"
+#include "wallet/wallet.h"  // Класс Wallet, ограничения ставки и статусы расчёта.
 
-#include <limits>
+#include <limits>  // Максимум типа Chips для проверки переполнения баланса.
 
 Wallet::Wallet() : balance_(kStartingBalance) {}
 
