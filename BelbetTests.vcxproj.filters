@@ -27,6 +27,9 @@
     <ClInclude Include="src\console\console.h">
       <Filter>src</Filter>
     </ClInclude>
+    <ClInclude Include="src\console\display.h">
+      <Filter>src</Filter>
+    </ClInclude>
     <ClInclude Include="tests\tests.h">
       <Filter>tests</Filter>
     </ClInclude>
@@ -45,6 +48,9 @@
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\console\console.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\console\display.cpp">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="tests\test_main.cpp">

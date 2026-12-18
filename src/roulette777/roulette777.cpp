@@ -22,14 +22,12 @@ GameOutcome evaluate777(Chips stake, int first, int second, int third) {
 }
 
 GameOutcome play777(Chips stake, std::mt19937& rng) {
-    constexpr int symbolCount = 4;
-    constexpr int symbols[symbolCount] = {1, 2, 3, 7};
-    std::uniform_int_distribution<int> pickIndex(0, symbolCount - 1);
+    std::uniform_int_distribution<int> pickIndex(0, k777SymbolCount - 1);
 
     // Выбираем индекс, а не число от 1 до 7. У всех четырёх символов равные шансы.
-    const int first = symbols[pickIndex(rng)];
-    const int second = symbols[pickIndex(rng)];
-    const int third = symbols[pickIndex(rng)];
+    const int first = k777Symbols[pickIndex(rng)];
+    const int second = k777Symbols[pickIndex(rng)];
+    const int third = k777Symbols[pickIndex(rng)];
 
     return evaluate777(stake, first, second, third);
 }

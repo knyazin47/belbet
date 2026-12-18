@@ -48,6 +48,7 @@
     <ClInclude Include="src\dice\dice.h" />
     <ClInclude Include="src\session\session.h" />
     <ClInclude Include="src\console\console.h" />
+    <ClInclude Include="src\console\display.h" />
     <ClInclude Include="tests\tests.h" />
   </ItemGroup>
   <ItemGroup>
@@ -56,6 +57,7 @@
     <ClCompile Include="src\dice\dice.cpp" />
     <ClCompile Include="src\session\session.cpp" />
     <ClCompile Include="src\console\console.cpp" />
+    <ClCompile Include="src\console\display.cpp" />
     <ClCompile Include="tests\test_main.cpp" />
     <ClCompile Include="tests\roulette777_test.cpp" />
     <ClCompile Include="tests\wallet_test.cpp" />
