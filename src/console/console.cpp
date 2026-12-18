@@ -1,4 +1,6 @@
 #include "console/console.h"
+#include "console/arcade.h"
+#include "console/terminal.h"
 #include "dice/dice.h"
 #include "roulette777/roulette777.h"
 #include "session/session.h"
@@ -36,178 +38,219 @@ bool tryParseNumber(const std::string& line, Chips& out) {
     return parseNumber(line, out) == ParseStatus::Ok;
 }
 
-static bool readNumber(std::istream& in, std::ostream& out, const char* prompt, Chips& value) {
-    std::string line;
-    while (true) {
-        out << prompt;
-        if (!std::getline(in, line)) {
-            return false;
-        }
-        const ParseStatus status = parseNumber(line, value);
-        if (status == ParseStatus::Ok) {
-            return true;
-        }
-        if (status == ParseStatus::Overflow) {
-            out << "Число слишком большое по модулю. Введите меньше цифр.\n";
-        } else {
-            out << "Введите целое число.\n";
-        }
-    }
+static std::string numberError(ParseStatus status) {
+    return status == ParseStatus::Overflow ? "Число слишком большое. Введите меньше цифр."
+                                           : "Введите целое число.";
 }
 
 // false означает конец ввода. Ноль оставляем отдельной командой пользователя.
 static bool readChoice(std::istream& in, std::ostream& out, const char* prompt,
                        Chips maximum, Chips& choice) {
-    while (readNumber(in, out, prompt, choice)) {
-        if (choice >= 0 && choice <= maximum) {
-            return true;
-        }
-        out << "Выберите пункт от 0 до " << maximum << ".\n";
+    if (terminal::interactive()) {
+        out << prompt;
+        do {
+            choice = terminal::readDigit();
+        } while (choice > maximum);
+        return choice >= 0;
     }
-    return false;
+    std::string line;
+    while (true) {
+        out << prompt;
+        if (!std::getline(in, line)) return false;
+        const ParseStatus status = parseNumber(line, choice);
+        if (status != ParseStatus::Ok) {
+            out << numberError(status) << '\n';
+        } else if (choice >= 0 && choice <= maximum) {
+            return true;
+        } else {
+            out << "Выберите пункт от 0 до " << maximum << ".\n";
+        }
+    }
 }
 
-static void printWalletError(WalletStatus status, std::ostream& out) {
+static std::string walletError(WalletStatus status) {
     switch (status) {
         case WalletStatus::StakeOutOfRange:
-            out << "Ставка должна быть от " << kMinStake << " до " << kMaxStake << ".\n";
-            break;
+            return "Ставка должна быть от " + std::to_string(kMinStake)
+                + " до " + std::to_string(kMaxStake) + ".";
         case WalletStatus::InsufficientFunds:
-            out << "Недостаточно фишек.\n";
-            break;
+            return "Недостаточно фишек.";
         case WalletStatus::InvalidPayout:
-            out << "Ошибка игры. Выплата не может быть отрицательной.\n";
-            break;
+            return "Ошибка игры. Выплата не может быть отрицательной.";
         case WalletStatus::BalanceOverflow:
-            out << "Выплата превысит допустимый баланс.\n";
-            break;
+            return "Выплата превысит допустимый баланс.";
         case WalletStatus::Ok:
-            break;
+            return "";
     }
+    return "";
 }
 
-static bool readStake(std::istream& in, std::ostream& out, const Wallet& wallet, Chips& stake) {
+static bool readStake(std::istream& in, std::ostream& out, const Wallet& wallet,
+                      GameMode mode, DicePrediction prediction, Chips& stake) {
     const Chips limit = wallet.balance() < kMaxStake ? wallet.balance() : kMaxStake;
-    out << "\n    Баланс: " << wallet.balance() << "    Ставка от " << kMinStake
-        << " до " << limit << " фишек.\n";
-    while (readNumber(in, out, "  Ставка (0 — назад) > ", stake)) {
-        if (stake == 0) {
-            return true;
+    std::string error;
+    while (true) {
+        if (arcade::available()) {
+            arcade::stake(mode, prediction, wallet.balance(), error);
+        } else {
+            if (!error.empty()) out << error << '\n';
+            out << "\n    Баланс: " << wallet.balance() << "    Ставка от " << kMinStake
+                << " до " << limit << " фишек.\n  Ставка (0 — назад) > ";
         }
-        const WalletStatus status = wallet.checkStake(stake);
-        if (status == WalletStatus::Ok) {
-            return true;
-        }
-        printWalletError(status, out);
-    }
-    return false;
-}
-
-// Ноль отменяет выбор, а конец ввода завершает всю программу.
-static bool playRound(std::istream& in, std::ostream& out, Wallet& wallet,
-                      Session& session, std::mt19937& rng, GameMode mode) {
-    printRules(mode, out);
-    DicePrediction prediction = DicePrediction::NotApplicable;
-    if (mode == GameMode::DiceOverUnder) {
-        Chips choice = 0;
-        if (!readChoice(in, out, "  [1] Ниже   [2] Выше   [0] Назад  > ", 2, choice)) {
+        std::string line;
+        if (!std::getline(in, line)) {
             return false;
         }
-        if (choice == 0) {
+        const ParseStatus status = parseNumber(line, stake);
+        if (status != ParseStatus::Ok) {
+            error = numberError(status);
+            continue;
+        }
+        const WalletStatus check = wallet.checkStake(stake);
+        if (stake == 0 || check == WalletStatus::Ok) return true;
+        error = walletError(check);
+    }
+}
+
+static bool playTable(std::istream& in, std::ostream& out, Wallet& wallet,
+                      Session& session, std::mt19937& rng, GameMode mode, std::string& message) {
+    DicePrediction prediction = DicePrediction::NotApplicable;
+    Chips stake = 0;
+    Chips action = 2;
+    while (wallet.canPlay()) {
+        // При повторе сохраняем и сумму, и прогноз. Ноль на любом шаге отменяет выбор.
+        if (action == 2) {
+            const bool screen = arcade::available();
+            if (!screen) printRules(mode, out);
+            if (mode == GameMode::DiceOverUnder) {
+                if (screen) arcade::stake(mode, DicePrediction::NotApplicable, wallet.balance(), "");
+                Chips choice = 0;
+                if (!readChoice(in, out, screen ? "" : "  [1] Ниже   [2] Выше   [0] Назад  > ", 2, choice)) {
+                    return false;
+                }
+                if (choice == 0) return true;
+                prediction = choice == 1 ? DicePrediction::BelowSeven : DicePrediction::AboveSeven;
+            }
+            if (!readStake(in, out, wallet, mode, prediction, stake)) return false;
+            if (stake == 0) return true;
+        }
+
+        // Результат выбираем один раз. В историю попадает только успешный расчёт.
+        const Chips before = wallet.balance();
+        GameOutcome game{};
+        if (mode == GameMode::Roulette777) {
+            game = play777(stake, rng);
+        } else if (mode == GameMode::DiceDuel) {
+            game = playDiceDuel(stake, rng);
+        } else {
+            game = playDiceOverUnder(stake, prediction, rng);
+        }
+
+        const WalletStatus status = wallet.settleRound(stake, game.payout);
+        if (status != WalletStatus::Ok) {
+            message = walletError(status);
             return true;
         }
-        prediction = (choice == 1) ? DicePrediction::BelowSeven : DicePrediction::AboveSeven;
-    }
+        const RoundResult round = session.record({0, stake, before, wallet.balance(), game});
+        const bool screen = arcade::available();
+        if (screen) {
+            arcade::play(round);
+        } else {
+            printRound(round, out);
+            if (!terminal::interactive()) return true;
+            if (wallet.balance() >= stake) out << "  [1] Повторить";
+            if (wallet.canPlay()) out << "  [2] Изменить";
+            out << "  [0] В меню\n";
+        }
 
-    Chips stake = 0;
-    if (!readStake(in, out, wallet, stake)) {
-        return false;
+        // После проигрыша фишек может хватать только на меньшую ставку.
+        do {
+            if (!readChoice(in, out, "", wallet.canPlay() ? 2 : 0, action)) return false;
+        } while (action == 1 && wallet.checkStake(stake) != WalletStatus::Ok);
+        if (action == 0) return true;
     }
-    if (stake == 0) {
-        return true;
-    }
+    return true;
+}
 
-    // До проверки ставки генератор не используется. Отмена не меняет следующий бросок.
-    const Chips before = wallet.balance();
-    GameOutcome game{};
-    if (mode == GameMode::Roulette777) {
-        game = play777(stake, rng);
-    } else if (mode == GameMode::DiceDuel) {
-        game = playDiceDuel(stake, rng);
-    } else {
-        game = playDiceOverUnder(stake, prediction, rng);
+static bool showHistory(const Session& session, Chips balance, std::ostream& out) {
+    int page = 0;
+    while (arcade::available()) {
+        arcade::history(session, balance, page, false);
+        const int key = terminal::readDigit();
+        if (key <= 0) return key == 0;
+        if (key == 1 && (page + 1) * arcade::pageSize < session.historySize()) ++page;
+        if (key == 2 && page > 0) --page;
     }
-
-    // Обе игры передают выплату кошельку. В историю попадает только успешный расчёт.
-    const WalletStatus status = wallet.settleRound(stake, game.payout);
-    if (status != WalletStatus::Ok) {
-        printWalletError(status, out);
-        return true;
-    }
-    const RoundResult round = session.record({0, stake, before, wallet.balance(), game});
-    printRound(round, out);
+    printSessionReport(session, balance, out);
     return true;
 }
 
 int runConsole(std::istream& in, std::ostream& out, Wallet& wallet,
                Session& session, std::mt19937& rng) {
-    printWelcome(out);
+    bool first = true;
+    std::string message;
     while (true) {
-        printMenu(wallet.balance(), out);
+        const bool screen = arcade::available();
+        if (screen) {
+            arcade::menu(wallet.balance(), first, message);
+        } else {
+            if (!message.empty()) out << message << '\n';
+            printMenu(wallet.balance(), out);
+        }
+        first = false;
+        message.clear();
         Chips choice = 0;
-        if (!readNumber(in, out, "  Ваш выбор > ", choice) || choice == 0) {
+        if (!readChoice(in, out, screen ? "" : "  Ваш выбор > ", 5, choice) || choice == 0) {
             break;
         }
-        if (choice < 0 || choice > 5) {
-            if (wallet.canPlay()) {
-                out << "  Выберите пункт от 0 до 5.\n";
-            } else {
-                out << "  Доступны пункты 3, 4, 5 и 0.\n";
-            }
-            continue;
-        }
-        startScreen(out);
         if (choice == 3) {
-            printSessionReport(session, wallet.balance(), out);
+            if (!showHistory(session, wallet.balance(), out)) break;
             continue;
         }
         if (choice == 4) {
             wallet.reset();
             session.reset();
-            out << "\n  Новая сессия началась.\n";
+            message = "Новая сессия началась.";
             continue;
         }
         if (choice == 5) {
-            out << "\n  Ставки от " << kMinStake << " до " << kMaxStake
-                << " фишек в пределах баланса.\n  Выплата включает ставку. Возврат сохраняет баланс.\n";
-            printRules(GameMode::Roulette777, out);
-            printRules(GameMode::DiceDuel, out);
-            printRules(GameMode::DiceOverUnder, out);
+            if (arcade::available()) {
+                arcade::rules();
+                if (!readChoice(in, out, "", 0, choice)) break;
+            } else {
+                out << "\n  Ставки от " << kMinStake << " до " << kMaxStake
+                    << " фишек в пределах баланса.\n  Выплата включает ставку. Возврат сохраняет баланс.\n";
+                printRules(GameMode::Roulette777, out);
+                printRules(GameMode::DiceDuel, out);
+                printRules(GameMode::DiceOverUnder, out);
+            }
             continue;
         }
         if (!wallet.canPlay()) {
-            out << "  Недостаточно фишек. Доступны пункты 3, 4, 5 и 0.\n";
+            message = "Недостаточно фишек. Доступны пункты 3, 4, 5 и 0.";
             continue;
         }
 
         GameMode mode = GameMode::Roulette777;
         if (choice == 2) {
-            out << "\n  [1] Дуэль    [2] Выше или ниже семи    [0] Назад\n";
-            if (!readChoice(in, out, "  Режим > ", 2, choice)) {
-                break;
+            const bool diceScreen = arcade::available();
+            if (diceScreen) {
+                arcade::chooseDice(wallet.balance());
+            } else {
+                out << "\n  [1] Дуэль    [2] Выше или ниже семи    [0] Назад\n";
             }
-            if (choice == 0) {
-                continue;
-            }
+            if (!readChoice(in, out, diceScreen ? "" : "  Режим > ", 2, choice)) break;
+            if (choice == 0) continue;
             mode = (choice == 1) ? GameMode::DiceDuel : GameMode::DiceOverUnder;
         }
-        if (!playRound(in, out, wallet, session, rng, mode)) {
-            break;
-        }
+        if (!playTable(in, out, wallet, session, rng, mode, message)) break;
     }
 
-    // Выход через меню и конец ввода ведут к одному и тому же итогу.
-    printSessionReport(session, wallet.balance(), out);
-    out << "\n  Спасибо за игру! До встречи в Belbet.\n";
+    if (arcade::available()) {
+        arcade::history(session, wallet.balance(), 0, true);
+    } else {
+        printSessionReport(session, wallet.balance(), out);
+        out << "\n  Спасибо за игру! До встречи в Belbet.\n";
+    }
     return 0;
 }

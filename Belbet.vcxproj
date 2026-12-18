@@ -56,7 +56,9 @@
     <ClInclude Include="src\dice\dice.h" />
     <ClInclude Include="src\session\session.h" />
     <ClInclude Include="src\console\console.h" />
+    <ClInclude Include="src\console\arcade.h" />
     <ClInclude Include="src\console\display.h" />
+    <ClInclude Include="src\console\terminal.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\roulette777\roulette777.cpp" />
@@ -64,7 +66,9 @@
     <ClCompile Include="src\dice\dice.cpp" />
     <ClCompile Include="src\session\session.cpp" />
     <ClCompile Include="src\console\console.cpp" />
+    <ClCompile Include="src\console\arcade.cpp" />
     <ClCompile Include="src\console\display.cpp" />
+    <ClCompile Include="src\console\terminal.cpp" />
     <ClCompile Include="src\main.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
