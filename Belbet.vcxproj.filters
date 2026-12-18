@@ -19,9 +19,6 @@
     <Filter Include="console">
       <UniqueIdentifier>{DB4FE603-D46D-4BC4-BD68-C445485F02B8}</UniqueIdentifier>
     </Filter>
-    <Filter Include="tests">
-      <UniqueIdentifier>{68C7C220-0D5A-4690-ADB7-B1E9A7517CD4}</UniqueIdentifier>
-    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\common\types.h">

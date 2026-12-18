@@ -1,10 +1,7 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.0.31903.59
-MinimumVisualStudioVersion = 10.0.40219.1
+# Visual Studio Version 18
+MinimumVisualStudioVersion = 15.0.0.0
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Belbet", "Belbet.vcxproj", "{8F7CBF66-17EE-4EA1-BB11-C52CEE2C1612}"
-EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "BelbetTests", "BelbetTests.vcxproj", "{725C945E-0397-4845-84D0-B1059633322D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -16,9 +13,5 @@ Global
 		{8F7CBF66-17EE-4EA1-BB11-C52CEE2C1612}.Debug|x64.Build.0 = Debug|x64
 		{8F7CBF66-17EE-4EA1-BB11-C52CEE2C1612}.Release|x64.ActiveCfg = Release|x64
 		{8F7CBF66-17EE-4EA1-BB11-C52CEE2C1612}.Release|x64.Build.0 = Release|x64
-		{725C945E-0397-4845-84D0-B1059633322D}.Debug|x64.ActiveCfg = Debug|x64
-		{725C945E-0397-4845-84D0-B1059633322D}.Debug|x64.Build.0 = Debug|x64
-		{725C945E-0397-4845-84D0-B1059633322D}.Release|x64.ActiveCfg = Release|x64
-		{725C945E-0397-4845-84D0-B1059633322D}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 EndGlobal
