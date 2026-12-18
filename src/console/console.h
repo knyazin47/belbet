@@ -1,9 +1,9 @@
 #pragma once
 
-#include "console/display.h"
+#include "console/display.h"  // Общие типы, объявления потоков и функции текстового вывода.
 
-#include <random>
-#include <string>
+#include <random>  // Тип генератора mt19937 в параметрах runConsole.
+#include <string>  // Строка, из которой tryParseNumber читает число.
 
 class Wallet;
 

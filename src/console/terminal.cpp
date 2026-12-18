@@ -1,14 +1,14 @@
-#include "console/terminal.h"
+#include "console/terminal.h"  // Общий интерфейс клавиатуры и окна для Windows и Linux.
 
-#include <iostream>
+#include <iostream>  // Вывод команд терминала и отправка текста на экран через flush.
 
 #ifdef _WIN32
-#include <windows.h>
-#include <conio.h>
+#include <windows.h>    // Кодировка, размер окна и режимы консоли Windows.
+#include <conio.h>      // Чтение клавиши без Enter через _getwch в Windows.
 #else
-#include <sys/ioctl.h>
-#include <termios.h>
-#include <unistd.h>
+#include <sys/ioctl.h>  // Получение размеров окна через ioctl в Linux.
+#include <termios.h>    // Управление построчным вводом и показом нажатых клавиш.
+#include <unistd.h>     // Чтение байта через read и номера стандартных потоков.
 #endif
 
 namespace terminal {
@@ -60,7 +60,7 @@ bool interactive() {
 }
 
 // Перед каждым экраном заново измеряем окно. В маленьком окне оставляем простой текст.
-bool fitScreen(int width, int height, int& left, int& top) {
+bool windowSize(int& columns, int& rows) {
     if (!colors) {
         return false;
     }
@@ -69,25 +69,17 @@ bool fitScreen(int width, int height, int& left, int& top) {
     if (!GetConsoleScreenBufferInfo(screen, &info)) {
         return false;
     }
-    const int columns = info.srWindow.Right - info.srWindow.Left + 1;
-    const int rows = info.srWindow.Bottom - info.srWindow.Top + 1;
+    columns = info.srWindow.Right - info.srWindow.Left + 1;
+    rows = info.srWindow.Bottom - info.srWindow.Top + 1;
 #else
     winsize size{};
     if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) != 0) {
         return false;
     }
-    const int columns = size.ws_col;
-    const int rows = size.ws_row;
+    columns = size.ws_col;
+    rows = size.ws_row;
 #endif
-    left = (columns - width) / 2;
-    top = (rows - height) / 2;
-    static bool wasFull = false;
-    const bool fits = columns > width && rows > height;
-    if (wasFull && !fits) {
-        std::cout << "\033[0m\033[?25h\033[2J\033[H";
-    }
-    wasFull = fits;
-    return fits;
+    return true;
 }
 
 #ifndef _WIN32
@@ -116,8 +108,7 @@ void endAnimation() {
 }
 
 // Команды занимают одну клавишу. Для многозначной ставки остаётся обычный getline.
-int readDigit() {
-    std::cout.flush();
+static int nextDigit() {
 #ifndef _WIN32
     bool escape = false;
     bool sequence = false;
@@ -130,10 +121,8 @@ int readDigit() {
             continue;
         }
 #else
-        if (!singleKeyMode()) return -1;
         unsigned char byte = 0;
         const int key = read(STDIN_FILENO, &byte, 1) == 1 ? byte : -1;
-        tcsetattr(STDIN_FILENO, TCSANOW, &original);
         // Пропускаем всю управляющую последовательность, включая цифровые коды.
         if (key == 27) {
             escape = true;
@@ -158,6 +147,19 @@ int readDigit() {
             return key - '0';
         }
     }
+}
+
+int readDigit() {
+    std::cout.flush();
+#ifdef _WIN32
+    return nextDigit();
+#else
+    // Стрелка посылает несколько байтов. Меняем режим один раз на всю команду.
+    if (!singleKeyMode()) return -1;
+    const int digit = nextDigit();
+    tcsetattr(STDIN_FILENO, TCSANOW, &original);
+    return digit;
+#endif
 }
 
 }  // namespace terminal

@@ -1,15 +1,15 @@
-#include "console/console.h"
-#include "console/arcade.h"
-#include "console/terminal.h"
-#include "dice/dice.h"
-#include "roulette777/roulette777.h"
-#include "session/session.h"
-#include "wallet/wallet.h"
+#include "console/console.h"          // Объявления runConsole и tryParseNumber, функции текстового вывода.
+#include "console/arcade.h"           // Экраны автомата и анимация результата.
+#include "console/terminal.h"         // Проверка режима ввода и чтение команды без Enter.
+#include "dice/dice.h"                // Броски в дуэли и в игре на сумму кубиков.
+#include "roulette777/roulette777.h"  // Розыгрыш трёх символов через play777.
+#include "session/session.h"          // Запись раундов, просмотр и сброс истории.
+#include "wallet/wallet.h"            // Проверка ставки, расчёт баланса и обработка ошибок.
 
-#include <cctype>
-#include <istream>
-#include <ostream>
-#include <stdexcept>
+#include <cctype>     // Проверка пробельных символов после числа через isspace.
+#include <istream>    // Входной поток istream и проверка его состояния после чтения.
+#include <ostream>    // Вывод меню и сообщений в выходной поток.
+#include <stdexcept>  // Исключения stoll при неверной записи и переполнении.
 
 // Меню и ставка должны различать ошибку записи числа и переполнение.
 enum class ParseStatus { Ok, Invalid, Overflow };
