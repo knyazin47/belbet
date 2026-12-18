@@ -10,7 +10,7 @@ Belbet — консольное казино на C++ с виртуальным�
 
 **Показ 19 декабря 2026 года.** [Спринт 1 · 12–16 декабря](https://github.com/users/knyazin47/projects/4/views/3) · [Спринт 2 · 17–19 декабря](https://github.com/users/knyazin47/projects/4/views/4)
 
-Откройте [Belbet.sln](Belbet.sln) в Visual Studio с компонентами C++. Выберите `Debug | x64`, соберите игру клавишами **Ctrl+Shift+B** и запустите её через **Ctrl+F5**. Для сборки и запуска Release x64 можно открыть [CHECK.cmd](CHECK.cmd). [Инструкция для Windows](docs/visual-studio.md)
+Откройте [Belbet.sln](Belbet.sln) в Visual Studio с компонентами C++. Выберите `Debug | x64`, соберите игру клавишами **Ctrl+Shift+B** и запустите её через **Ctrl+F5**. После сборки в режиме `Release | x64` игру можно открыть двойным щелчком по `build\x64\Release\Belbet.exe`. [Инструкция для Windows](docs/visual-studio.md)
 
 Код и технические требования храним в этом репозитории. Документацию к защите готовим вместе в Docmost. [Настройка сервера Wiki](deploy/docmost/README.md) отделена от сборки игры.
 
