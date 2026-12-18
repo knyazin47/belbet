@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/types.h"
+
 #include <random>
 
 // Победителю возвращается двойная ставка, включая саму ставку.

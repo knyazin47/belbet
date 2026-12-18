@@ -1,16 +1,11 @@
-#include "wallet/wallet.h"
-#include "roulette777/roulette777.h"
-#include "dice/dice.h"
-#include "session/session.h"
-#include <cstdlib>
-#include <iostream>
+#include "tests.h"
 
-static void check(bool passed, const char* message) {
-    if (!passed) {
-        std::cerr << "FAIL: " << message << '\n';
-        std::exit(1);
-    }
-}
+#include "dice/dice.h"
+#include "roulette777/roulette777.h"
+#include "session/session.h"
+#include "wallet/wallet.h"
+
+#include <iostream>
 
 // Контрольный раунд с уже заданным исходом. Генератор для него не нужен.
 static void play(Wallet& wallet, Session& session, Chips stake, GameOutcome result) {
@@ -20,15 +15,9 @@ static void play(Wallet& wallet, Session& session, Chips stake, GameOutcome resu
     session.record({0, stake, before, wallet.balance(), result});
 }
 
-int main() {
+void testIntegration() {
     Wallet wallet;
     Session session;
-    check(wallet.checkStake(9) == WalletStatus::StakeOutOfRange, "minimum");
-    check(wallet.checkStake(1001) == WalletStatus::StakeOutOfRange, "maximum");
-    check(wallet.checkStake(101) == WalletStatus::InsufficientFunds, "funds");
-    check(wallet.settleRound(10, -1) == WalletStatus::InvalidPayout, "negative payout");
-    check(wallet.balance() == 100, "balance after invalid input");
-    std::cout << "T-02 OK: balance 100\n";
 
     play(wallet, session, 10, evaluate777(10, 7, 7, 7));
     check(wallet.balance() == 140, "jackpot");

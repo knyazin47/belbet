@@ -13,32 +13,22 @@ if errorlevel 1 goto fail
 cd /d "%~dp0" || goto fail
 where cl.exe >nul 2>nul || goto tools
 where msbuild.exe >nul 2>nul || goto tools
-echo [1/5] Build Belbet x64 Debug
-msbuild Belbet.sln /t:Rebuild /p:Configuration=Debug /p:Platform=x64 /v:minimal /nologo || goto fail
-echo [2/5] T-01
-"build\x64\Debug\Roulette777Tests.exe" || goto fail
-echo T-01 OK
-if not exist "build\tests" mkdir "build\tests"
-pushd "build\tests" || goto fail
-echo [3/5] T-03 and T-04, T-05
-cl /nologo /std:c++17 /EHsc /utf-8 /I"..\..\src" "..\..\tests\dice_test.cpp" "..\..\src\dice\dice.cpp" /Fedice_test.exe || goto compilefail
-.\dice_test.exe || goto compilefail
-cl /nologo /std:c++17 /EHsc /utf-8 /I"..\..\src" "..\..\tests\session_test.cpp" "..\..\src\session\session.cpp" /Fesession_test.exe || goto compilefail
-.\session_test.exe || goto compilefail
-echo [4/5] T-02 and T-06
-cl /nologo /std:c++17 /EHsc /utf-8 /I"..\..\src" "..\..\tests\integration_test.cpp" "..\..\src\wallet\wallet.cpp" "..\..\src\roulette777\roulette777.cpp" "..\..\src\dice\dice.cpp" "..\..\src\session\session.cpp" /Feintegration_test.exe || goto compilefail
-.\integration_test.exe || goto compilefail
-echo [5/5] T-07 to T-09
-cl /nologo /std:c++17 /EHsc /utf-8 /I"..\..\src" "..\..\tests\console_test.cpp" "..\..\src\console\console.cpp" "..\..\src\roulette777\roulette777.cpp" "..\..\src\wallet\wallet.cpp" "..\..\src\session\session.cpp" "..\..\src\dice\dice.cpp" /Feconsole_test.exe || goto compilefail
-.\console_test.exe || goto compilefail
-popd
-echo T-01 to T-09 OK. Starting Belbet for manual tests.
-"build\x64\Debug\Belbet.exe" || goto fail
+for %%C in (Debug Release) do (
+    echo Building Belbet and BelbetTests - x64 %%C
+    msbuild Belbet.sln /t:Rebuild /p:Configuration=%%C /p:Platform=x64 /v:minimal /nologo || goto fail
+    "build\x64\%%C\BelbetTests.exe" || goto fail
+)
+
+echo Automated tests passed in Debug and Release.
+echo Check the menu, games, history, reset and input errors manually.
+choice /C YN /M "Start Belbet in Release mode"
+if errorlevel 3 goto fail
+if errorlevel 2 exit /b 0
+if not errorlevel 1 exit /b 0
+"build\x64\Release\Belbet.exe" || goto fail
 pause
 exit /b 0
-:compilefail
-popd
-goto fail
+
 :tools
 echo Use x64 Native Tools Command Prompt for VS 2022 with MSVC v143 and Windows SDK installed.
 :fail

@@ -1,17 +1,18 @@
+#include "tests.h"
+
 #include "roulette777/roulette777.h"
 
-#include <cassert>
+#include <iostream>
 
-void checkOutcome(const GameOutcome& outcome, Chips payout, int first, int second, int third) {
-    assert(outcome.mode == GameMode::Roulette777);
-    assert(outcome.payout == payout);
-    assert(outcome.values[0] == first);
-    assert(outcome.values[1] == second);
-    assert(outcome.values[2] == third);
-    assert(outcome.prediction == DicePrediction::NotApplicable);
+static void checkOutcome(const GameOutcome& outcome, Chips payout, int first, int second, int third) {
+    check(outcome.mode == GameMode::Roulette777, "777 mode");
+    check(outcome.payout == payout, "777 payout");
+    check(outcome.values[0] == first && outcome.values[1] == second && outcome.values[2] == third,
+          "777 reel order");
+    check(outcome.prediction == DicePrediction::NotApplicable, "777 prediction");
 }
 
-int main() {
+void testRoulette777() {
     constexpr int symbols[] = {1, 2, 3, 7};
 
     // Считаем повторы, чтобы проверить все 64 комбинации другим способом.
@@ -51,4 +52,5 @@ int main() {
 
         checkOutcome(play777(25, rng), expected.payout, first, second, third);
     }
+    std::cout << "T-01 OK: 64 combinations, maximum stake and 100 spins\n";
 }

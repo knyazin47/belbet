@@ -1,23 +1,20 @@
+#include "tests.h"
+
 #include "dice/dice.h"
 
 #include <iostream>
 
 // Проверяем не только выплату, но и данные для консоли и истории.
-bool checkOutcome(const GameOutcome& result, GameMode mode, Chips expectedPayout,
-                  int first, int second, DicePrediction prediction) {
-    if (result.mode != mode || result.payout != expectedPayout ||
-        result.values[0] != first || result.values[1] != second ||
-        result.values[2] != 0 || result.prediction != prediction) {
-        std::cerr << "FAIL: dice " << first << ", " << second
-                  << ", expected payout " << expectedPayout
-                  << ", actual payout " << result.payout
-                  << ". Check mode, dice and prediction too.\n";
-        return false;
-    }
-    return true;
+static void checkOutcome(const GameOutcome& result, GameMode mode, Chips expectedPayout,
+                         int first, int second, DicePrediction prediction) {
+    check(result.mode == mode, "dice mode");
+    check(result.payout == expectedPayout, "dice payout");
+    check(result.values[0] == first && result.values[1] == second && result.values[2] == 0,
+          "dice values");
+    check(result.prediction == prediction, "dice prediction");
 }
 
-int main() {
+void testDice() {
     const Chips stake = 10;
     const DicePrediction below = DicePrediction::BelowSeven;
     const DicePrediction above = DicePrediction::AboveSeven;
@@ -29,10 +26,8 @@ int main() {
 
     for (int i = 0; i < 3; ++i) {
         const GameOutcome result = evaluateDiceDuel(stake, player[i], dealer[i]);
-        if (!checkOutcome(result, GameMode::DiceDuel, duelPayout[i],
-                          player[i], dealer[i], DicePrediction::NotApplicable)) {
-            return 1;
-        }
+        checkOutcome(result, GameMode::DiceDuel, duelPayout[i],
+                     player[i], dealer[i], DicePrediction::NotApplicable);
     }
     std::cout << "T-03 OK: 3 duel cases\n";
 
@@ -44,10 +39,8 @@ int main() {
         const int second = 3 + i;
         const GameOutcome low = evaluateDiceOverUnder(stake, below, 3, second);
         const GameOutcome high = evaluateDiceOverUnder(stake, above, 3, second);
-        if (!checkOutcome(low, GameMode::DiceOverUnder, belowPayout[i], 3, second, below) ||
-            !checkOutcome(high, GameMode::DiceOverUnder, abovePayout[i], 3, second, above)) {
-            return 1;
-        }
+        checkOutcome(low, GameMode::DiceOverUnder, belowPayout[i], 3, second, below);
+        checkOutcome(high, GameMode::DiceOverUnder, abovePayout[i], 3, second, above);
     }
     std::cout << "T-04 OK: 6 prediction cases\n";
 
@@ -62,20 +55,15 @@ int main() {
         const int second = roll(reference);
         const GameOutcome duel = playDiceDuel(stake, rng);
         const GameOutcome expectedDuel = evaluateDiceDuel(stake, first, second);
-        if (!checkOutcome(duel, GameMode::DiceDuel, expectedDuel.payout,
-                          first, second, DicePrediction::NotApplicable)) {
-            return 1;
-        }
+        checkOutcome(duel, GameMode::DiceDuel, expectedDuel.payout,
+                     first, second, DicePrediction::NotApplicable);
 
         const int a = roll(reference);
         const int b = roll(reference);
         const DicePrediction prediction = (i % 2 == 0) ? below : above;
         const GameOutcome forecast = playDiceOverUnder(stake, prediction, rng);
         const GameOutcome expected = evaluateDiceOverUnder(stake, prediction, a, b);
-        if (!checkOutcome(forecast, GameMode::DiceOverUnder, expected.payout, a, b, prediction)) {
-            return 1;
-        }
+        checkOutcome(forecast, GameMode::DiceOverUnder, expected.payout, a, b, prediction);
     }
     std::cout << "RNG OK: 100 duels + 100 predictions\n";
-    return 0;
 }

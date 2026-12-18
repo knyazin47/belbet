@@ -42,6 +42,9 @@
     <ClInclude Include="src\console\console.h">
       <Filter>console</Filter>
     </ClInclude>
+    <ClInclude Include="src\console\display.h">
+      <Filter>console</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\roulette777\roulette777.cpp">
@@ -57,6 +60,9 @@
       <Filter>session</Filter>
     </ClCompile>
     <ClCompile Include="src\console\console.cpp">
+      <Filter>console</Filter>
+    </ClCompile>
+    <ClCompile Include="src\console\display.cpp">
       <Filter>console</Filter>
     </ClCompile>
     <ClCompile Include="src\main.cpp" />

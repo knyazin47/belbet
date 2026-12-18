@@ -22,7 +22,9 @@ public:
     Session() = default;
     void reset();
     RoundResult record(RoundResult round);
+
     int historySize() const;
+    // Смещение 0 даёт последний раунд, 1 — предыдущий.
     bool tryGetRecent(int offset, RoundResult& out) const;
     SessionSummary summary() const;
 

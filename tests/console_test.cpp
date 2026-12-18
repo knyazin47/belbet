@@ -1,18 +1,14 @@
+#include "tests.h"
+
 #include "console/console.h"
+#include "dice/dice.h"
+#include "roulette777/roulette777.h"
 #include "session/session.h"
 #include "wallet/wallet.h"
-#include <cstdlib>
+
 #include <iostream>
 #include <limits>
 #include <sstream>
-
-// Проверки работают и в Release, где assert может быть отключён.
-static void check(bool passed, const char* message) {
-    if (!passed) {
-        std::cerr << "FAIL: " << message << '\n';
-        std::exit(1);
-    }
-}
 
 // Вводим команды как в консоли и сохраняем весь ответ программы.
 static std::string run(const std::string& commands, Wallet& wallet, Session& session,
@@ -23,7 +19,49 @@ static std::string run(const std::string& commands, Wallet& wallet, Session& ses
     return out.str();
 }
 
-int main() {
+static void checkRulesAndEmptyWallet() {
+    Wallet wallet;
+    Session session;
+    std::mt19937 rng(777);
+    const std::mt19937 initial = rng;
+
+    check(wallet.settleRound(100, 0) == WalletStatus::Ok, "prepare zero balance");
+    const std::string text = run("9\n1\n2\n5\n0\n", wallet, session, rng);
+    check(text.find("Доступны пункты 3, 4, 5 и 0") != std::string::npos, "available actions");
+    check(text.find("Ставка (0") == std::string::npos, "stake without chips");
+    check(text.find("Выплата включает ставку") != std::string::npos, "rules");
+    check(text.find("Сумма 7") != std::string::npos, "prediction rules");
+    check(wallet.balance() == 0 && session.historySize() == 0 && rng == initial,
+          "rules or unavailable games changed state");
+}
+
+static void checkRoundDisplay() {
+    std::ostringstream out;
+    printRound({1, 10, 100, 140, evaluate777(10, 7, 7, 7)}, out);
+    printRound({2, 20, 140, 140, evaluateDiceDuel(20, 3, 3)}, out);
+    const std::string text = out.str();
+    check(text.find("Джекпот!") != std::string::npos, "jackpot message");
+    check(text.find("100 - 10 + 50 = 140") != std::string::npos, "shown balance");
+    check(text.find("Игрок: 3 | Дилер: 3") != std::string::npos, "shown dice");
+    check(text.find("Возврат ставки") != std::string::npos, "draw message");
+    check(text.find('\033') == std::string::npos, "terminal codes in plain output");
+}
+
+static void checkHistoryDisplay(const std::string& text) {
+    // Пункт 3 должен показать раунды до возврата в меню. Второй отчёт будет при выходе.
+    const std::size_t history = text.find("Последние раунды");
+    const std::size_t third = text.find("3   Выше 7", history);
+    const std::size_t second = text.find("2   Дуэль", history);
+    const std::size_t first = text.find("1   777", history);
+    const std::size_t menu = text.find("Ваш выбор", history);
+    check(third < second && second < first && first < menu && menu != std::string::npos,
+          "history must list all three rounds newest first before the next menu");
+}
+
+void testConsole() {
+    checkRoundDisplay();
+    checkRulesAndEmptyWallet();
+
     Chips value = 42;
     for (const char* text : {"", " ", "+", "10abc", "1.5", "9223372036854775808",
                              "-9223372036854775809"}) {
@@ -62,6 +100,13 @@ int main() {
     std::cout << "T-09 OK: cancellation and EOF\n";
 
     text = run("1\n10\n2\n1\n10\n2\n2\n2\n10\n3\n0\n", wallet, session, rng);
+    checkHistoryDisplay(text);
+    // Вращение барабанов и просмотр истории не должны расходовать случайные числа.
+    std::mt19937 expected = initial;
+    play777(10, expected);
+    playDiceDuel(10, expected);
+    playDiceOverUnder(10, DicePrediction::AboveSeven, expected);
+    check(rng == expected, "extra random draws");
     check(session.historySize() == 3 && session.summary().overall.played == 3, "three rounds");
     Chips balance = 100;
     for (int i = 0; i < 3; ++i) {
