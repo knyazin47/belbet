@@ -18,19 +18,17 @@ Belbet — консольное казино на C++ с виртуальным�
 
 Код и технические требования храним в этом репозитории. Документацию к защите готовим вместе в Docmost. [Настройка сервера Wiki](deploy/docmost/README.md) отделена от сборки игры.
 
-## Команда и исходное распределение
+## Команда и зоны ответственности
 
-| Участник | GitHub | Модуль |
+**Скрам-мастер — Сергей Киман.** Он координирует подготовку к защите, представляет команду и проект, объясняет, как планировали и проверяли работу.
+
+| Участник | GitHub | Модули и задачи |
 | --- | --- | --- |
-| Киман Сергей Олегович | [knyazin47](https://github.com/knyazin47) | Рулетка «777» |
-| Легких Максим Витальевич | [realDerevensh1na715](https://github.com/realDerevensh1na715) | Кошелёк |
-| Слабодчиков Пётр Владимирович | [qwertufif](https://github.com/qwertufif) | Сессия и учёт раундов |
-| Павильчук Илья Владимирович | [streng228](https://github.com/streng228) | Кости |
-| Яхимович Алексей Александрович | [BishopFly](https://github.com/BishopFly) | Управление игрой и сборка |
-
-**Скрам-мастер команды** — Легких Максим Витальевич.
-
-В проекте девять модулей. Для четырёх новых модулей пока нет утверждённых ответственных. Это [ввод Windows](docs/modules/input.md), [корпус автомата](docs/modules/cabinet.md), [игровой экран](docs/modules/game.md) и [отчёты](docs/modules/reports.md).
+| Киман Сергей Олегович | [knyazin47](https://github.com/knyazin47) | [Рулетка «777»](docs/modules/roulette777.md), [игровые экраны и анимация](docs/modules/game.md) |
+| Легких Максим Витальевич | [realDerevensh1na715](https://github.com/realDerevensh1na715) | [Кошелёк](docs/modules/wallet.md), [ввод Windows](docs/modules/input.md) |
+| Слабодчиков Пётр Владимирович | [qwertufif](https://github.com/qwertufif) | [Сессия и учёт раундов](docs/modules/session.md), [отчёты и статистика](docs/modules/reports.md) |
+| Павильчук Илья Владимирович | [streng228](https://github.com/streng228) | [Кости](docs/modules/dice.md), [корпус автомата](docs/modules/cabinet.md) |
+| Яхимович Алексей Александрович | [BishopFly](https://github.com/BishopFly) | [Управление игрой](docs/modules/console.md), [main.cpp](src/main.cpp), [общие типы](src/common/types.h) и [сборка](docs/visual-studio.md) |
 
 ## Документация
 

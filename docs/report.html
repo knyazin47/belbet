@@ -51,46 +51,45 @@ figure svg{min-width:0!important;max-width:100%!important;max-height:218mm}
 <div><span>Плановый показ</span><strong>19 декабря 2026</strong></div>
 <div><span>Дата завершения</span><strong>Пока не определена</strong></div>
 </div>
-<h4 id="team-роли-и-исходное-распределение-работы">Роли и исходное распределение работы</h4>
-<p>В команде пять участников. Скрам-мастер — Максим Легких. Преподаватель выполняет роль владельца продукта.</p>
+<h4 id="team-команда-и-зоны-ответственности">Команда и зоны ответственности</h4>
+<p>В команде пять участников. Скрам-мастер — Сергей Киман. Он координирует подготовку к защите, представляет команду и проект, объясняет, как планировали и проверяли работу. Преподаватель выполняет роль владельца продукта.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
 <th>Участник</th>
 <th>GitHub</th>
-<th>Модуль</th>
+<th>Модули и задачи</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Киман Сергей Олегович</td>
 <td><a href="https://github.com/knyazin47">knyazin47</a></td>
-<td><a href="#roulette777">Рулетка «777»</a></td>
+<td><a href="#roulette777">Рулетка «777»</a>, <a href="#game">игровые экраны и анимация</a></td>
 </tr>
 <tr>
 <td>Легких Максим Витальевич</td>
 <td><a href="https://github.com/realDerevensh1na715">realDerevensh1na715</a></td>
-<td><a href="#wallet">Кошелёк</a></td>
+<td><a href="#wallet">Кошелёк</a>, <a href="#input">ввод Windows</a></td>
 </tr>
 <tr>
 <td>Слабодчиков Пётр Владимирович</td>
 <td><a href="https://github.com/qwertufif">qwertufif</a></td>
-<td><a href="#session">Сессия и учёт раундов</a></td>
+<td><a href="#session">Сессия и учёт раундов</a>, <a href="#reports">отчёты и статистика</a></td>
 </tr>
 <tr>
 <td>Павильчук Илья Владимирович</td>
 <td><a href="https://github.com/streng228">streng228</a></td>
-<td><a href="#dice">Кости</a></td>
+<td><a href="#dice">Кости</a>, <a href="#cabinet">корпус автомата</a></td>
 </tr>
 <tr>
 <td>Яхимович Алексей Александрович</td>
 <td><a href="https://github.com/BishopFly">BishopFly</a></td>
-<td><a href="#console">Управление игрой</a></td>
+<td><a href="#console">Управление игрой</a>, <code>main.cpp</code>, <a href="#types">общие типы</a> и <a href="#build">сборка</a></td>
 </tr>
 </tbody>
 </table></div>
-<p>В ходе рефакторинга из консоли выделили ещё четыре модуля. Для <a href="#input">ввода Windows</a>, <a href="#cabinet">корпуса автомата</a>, <a href="#game">игрового экрана</a> и <a href="#reports">отчётов</a> ответственные пока не назначены.</p>
-<p class="note"><strong>До приёмки.</strong> Команде осталось подтвердить сборку и ручной прогон в Visual Studio на Windows, уточнить распределение модулей и записать итоги показа. <a href="#tests">План проверок и результаты</a></p>
+<p class="note"><strong>До приёмки.</strong> Команде осталось подтвердить сборку и ручной прогон в Visual Studio на Windows и записать итоги показа. <a href="#tests">План проверок и результаты</a></p>
 <a class="back" href="#top">↑ К оглавлению</a></section>
 <section id="requirements"><div class="index">Belbet &nbsp; / &nbsp; 02</div><h2 class="title">Требования</h2>
 <p>Требования к сдаче задают лабораторная № 12 и памятка к отчёту. <a href="https://github.com/knyazin47/belbet/blob/main/docs/materials/README.md">Подборка лекций</a> поясняет, как вести работу. <a href="#map">Карта Belbet</a> и задания модулей описывают решения команды для этого проекта.</p>
@@ -211,7 +210,7 @@ figure svg{min-width:0!important;max-width:100%!important;max-height:218mm}
 <a class="back" href="#top">↑ К оглавлению</a></section>
 <section id="plan"><div class="index">Belbet &nbsp; / &nbsp; 03</div><h2 class="title">Спринты</h2>
 <h3 id="plan-план-release1">План Release1</h3>
-<p><strong>Показ на лекции — 19 декабря 2026 года.</strong> Команда «Грязнульки», 6 ПИ, подгруппа 1. Работаем по Scrum. Владелец продукта — преподаватель, скрам-мастер — Максим Легких. <a href="#map">Роли и границы модулей</a></p>
+<p><strong>Показ на лекции — 19 декабря 2026 года.</strong> Команда «Грязнульки», 6 ПИ, подгруппа 1. Работаем по Scrum. Владелец продукта — преподаватель, скрам-мастер — Сергей Киман. <a href="#map">Роли и границы модулей</a></p>
 <h4 id="plan-что-сделано-до-начала-спринтов">Что сделано до начала спринтов</h4>
 <p>7–11 декабря. В <a href="https://github.com/knyazin47/belbet/commits/main/">истории Git</a> видны исходное задание и контракты. 10 декабря приняты <a href="https://github.com/knyazin47/belbet/pull/1">кошелёк и общие типы</a> и <a href="https://github.com/knyazin47/belbet/pull/2">«777»</a>. <a href="https://github.com/knyazin47/belbet/commit/879f40d">Исправление регистра путей</a> позволяет собирать кошелёк на системах, различающих регистр. Эти изменения учитываем как подготовку. Даты работ и авторов сверяем по коммитам.</p>
 <h4 id="plan-спринт-1--1216-декабря"><a href="https://github.com/users/knyazin47/projects/4/views/3">Спринт 1 · 12–16 декабря</a></h4>
@@ -227,11 +226,11 @@ figure svg{min-width:0!important;max-width:100%!important;max-height:218mm}
 <ul>
 <li>17–18 декабря. Сергей проверяет «777» из меню <a href="https://github.com/knyazin47/belbet/issues/8">№ 8</a>. Алексей координирует общий прогон <a href="https://github.com/knyazin47/belbet/issues/9">№ 9</a>. Каждый участник проверяет свой модуль, прикладывает схемы, коммит и результаты, повторяет проверки после исправлений.</li>
 <li>18 декабря. По задаче Ильи <a href="https://github.com/knyazin47/belbet/issues/6">№ 6</a> в <code>main</code> вошли <a href="https://github.com/knyazin47/belbet/pull/15">оба режима костей</a>. По задаче Алексея <a href="https://github.com/knyazin47/belbet/issues/4">№ 4</a> подключены <a href="https://github.com/knyazin47/belbet/pull/16">меню и точка входа</a>.</li>
-<li>19 декабря. Максим координирует <a href="https://github.com/knyazin47/belbet/issues/10">защиту и итоги</a>. Открыть HTML-отчёт, показать игру, схемы и вклад каждого. После показа записать обратную связь и решение команды.</li>
+<li>19 декабря. Сергей Киман координирует <a href="https://github.com/knyazin47/belbet/issues/10">защиту и итоги</a>. Сергей представляет команду, проект и процесс разработки. Каждый участник объясняет свои модули и показывает результаты проверок. После показа записать обратную связь и решение команды.</li>
 </ul>
 <p>На короткой встрече фиксируем дату, исполнителя, выполненное, следующий шаг и препятствия в <a href="https://belbet.hmara.by/s/belbet/p/WnPNmVZNU9">Docmost</a>. Статус обновляет исполнитель по <a href="https://github.com/knyazin47/belbet/blob/main/docs/team.md">правилам команды</a>. Фактические результаты вносим после проверки.</p>
 <h3 id="plan-задачи-спринта">Задачи спринта</h3>
-<p>Сохраняем исходное распределение пяти модулей. Для четырёх выделенных модулей ответственных определим отдельно. Номера T обозначают запланированные проверки. Их статус указан в <a href="#tests">плане тестирования</a>.</p>
+<p>Каждый участник сверяет код своих модулей со схемами и проверяет их в общей сборке. Номера T обозначают запланированные проверки. Их статус указан в <a href="#tests">плане тестирования</a>.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -280,28 +279,28 @@ figure svg{min-width:0!important;max-width:100%!important;max-height:218mm}
 </tr>
 <tr>
 <td><a href="#input">Ввод</a></td>
-<td>Не назначен</td>
+<td>Максим Легких</td>
 <td>B-08</td>
 <td>Клавиши меню, исправление и отмена ставки, ошибочный ввод.</td>
 <td>T-10, T-11</td>
 </tr>
 <tr>
 <td><a href="#cabinet">Корпус</a></td>
-<td>Не назначен</td>
+<td>Илья Павильчук</td>
 <td>B-09</td>
 <td>Центрирование, положение кнопок и баланса.</td>
 <td>T-11</td>
 </tr>
 <tr>
 <td><a href="#game">Игровой экран</a></td>
-<td>Не назначен</td>
+<td>Сергей Киман</td>
 <td>B-01, B-10</td>
 <td>Меню, табло, анимация и сумма на экране результата.</td>
 <td>T-08, T-09</td>
 </tr>
 <tr>
 <td><a href="#reports">Отчёты</a></td>
-<td>Не назначен</td>
+<td>Пётр Слабодчиков</td>
 <td>B-04</td>
 <td>Переходы между страницами истории, статистика и итог при выходе.</td>
 <td>T-12</td>
@@ -356,7 +355,7 @@ figure svg{min-width:0!important;max-width:100%!important;max-height:218mm}
 <section id="map"><div class="index">Belbet &nbsp; / &nbsp; 04</div><h2 class="title">Архитектура</h2>
 <p>Belbet — консольная игра для Windows на C++17. В начале сессии у игрока 100 виртуальных фишек. Игрок выбирает «777», дуэль или прогноз суммы кубиков. Каждый режим использует один кошелёк и общую историю.</p>
 <h3 id="map-где-работать">Где работать</h3>
-<p>В таблице сохранено исходное распределение. Четыре новых модуля команда распределит отдельно. В каждой карточке есть пользовательская история, ссылки на код, диаграмма вариантов использования, блок-схема и проверка.</p>
+<p>За девять модулей отвечают пять участников. Сергей Киман координирует работу команды как скрам-мастер. В каждой карточке есть пользовательская история, ссылки на код, диаграмма вариантов использования, блок-схема и проверка.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -401,28 +400,29 @@ figure svg{min-width:0!important;max-width:100%!important;max-height:218mm}
 <td><a href="#input">Ввод Windows</a></td>
 <td><a href="https://github.com/knyazin47/belbet/tree/main/src/input">input</a></td>
 <td>Подготовка консоли, чтение клавиш и числа</td>
-<td>Не назначен</td>
+<td>Максим Легких</td>
 </tr>
 <tr>
 <td><a href="#cabinet">Корпус автомата</a></td>
 <td><a href="https://github.com/knyazin47/belbet/tree/main/src/cabinet">cabinet</a></td>
 <td>Координаты, вывеска, рамки, кнопки и баланс</td>
-<td>Не назначен</td>
+<td>Илья Павильчук</td>
 </tr>
 <tr>
 <td><a href="#game">Игровой экран</a></td>
 <td><a href="https://github.com/knyazin47/belbet/tree/main/src/game">game</a></td>
 <td>Подсказки, табло, анимации и результат</td>
-<td>Не назначен</td>
+<td>Сергей Киман</td>
 </tr>
 <tr>
 <td><a href="#reports">Отчёты</a></td>
 <td><a href="https://github.com/knyazin47/belbet/tree/main/src/reports">reports</a></td>
 <td>Страницы истории, сводка и итог при выходе</td>
-<td>Не назначен</td>
+<td>Пётр Слабодчиков</td>
 </tr>
 </tbody>
 </table></div>
+<p>Алексей Яхимович также отвечает за точку входа, общие типы и сборку в Visual Studio.</p>
 <p><a href="https://github.com/knyazin47/belbet/blob/main/src/main.cpp">main.cpp</a> открывает консоль, размещает автомат, запускает <code>runConsole</code> и восстанавливает настройки при выходе. <a href="#types">Общие типы</a> описывают данные раунда. У точки входа и общего заголовка нет собственных игровых сценариев.</p>
 <h3 id="map-связи-модулей">Связи модулей</h3>
 <p>Стрелка показывает, какой модуль вызывает другой. Игры возвращают исход, кошелёк меняет баланс, сессия сохраняет результат. Подписи и рисунки формируются отдельно от этих вычислений.</p>
@@ -733,7 +733,7 @@ struct RoundResult {
 <p><a href="#tests">Проверки и результаты</a> · <a href="#types">Общий контракт</a> · <a href="#map">Карта проекта</a></p>
 <a class="back" href="#top">↑ К оглавлению</a></section>
 <section id="session"><div class="index">Belbet &nbsp; / &nbsp; 09</div><h2 class="title">Сессия и учёт раундов</h2>
-<p><strong>Пётр Слабодчиков</strong> · <a href="https://github.com/knyazin47/belbet/issues/5">Задача № 5</a> · <a href="https://github.com/knyazin47/belbet/pull/13">PR № 13</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/session/session.h">Заголовок</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/session/session.cpp">Реализация</a></p>
+<p><strong>Пётр Слабодчиков</strong> (<code>qwertufif</code>) · <a href="https://github.com/knyazin47/belbet/issues/5">Задача № 5</a> · <a href="https://github.com/knyazin47/belbet/pull/13">PR № 13</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/session/session.h">Заголовок</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/session/session.cpp">Реализация</a></p>
 <p><strong>B-04.</strong> Как игрок, я хочу видеть 20 последних раундов и итог всей сессии, чтобы оценить результаты каждой игры.</p>
 <p><strong>B-07.</strong> Как игрок, я хочу сбросить историю и счётчики вместе с балансом, чтобы начать новую сессию с первого раунда.</p>
 <h3 id="session-вход-и-результат">Вход и результат</h3>
@@ -885,7 +885,8 @@ struct RoundResult {
 <p><a href="#tests">План проверок</a> · <a href="#types">Общий контракт</a> · <a href="#map">Карта проекта</a></p>
 <a class="back" href="#top">↑ К оглавлению</a></section>
 <section id="console"><div class="index">Belbet &nbsp; / &nbsp; 10</div><h2 class="title">Консоль и игровой цикл</h2>
-<p><a href="https://github.com/knyazin47/belbet/blob/main/src/main.cpp">Точка входа</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/console/console.h">Заголовок</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/console/console.cpp">Реализация</a> · <a href="#build">Сборка в Visual Studio</a></p>
+<p><strong>Алексей Яхимович</strong> (<code>BishopFly</code>) · <a href="https://github.com/knyazin47/belbet/blob/main/src/main.cpp">Точка входа</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/console/console.h">Заголовок</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/console/console.cpp">Реализация</a> · <a href="#build">Сборка в Visual Studio</a></p>
+<p>Алексей отвечает за игровой цикл, точку входа, общие типы раунда и сборку в Visual Studio. Общие типы описаны в <a href="https://github.com/knyazin47/belbet/blob/main/src/common/types.h">types.h</a>.</p>
 <ul>
 <li><strong>B-01.</strong> Как игрок, я хочу выбирать игру из меню и повторять раунд с прежней ставкой, чтобы каждый раз не вводить её заново.</li>
 <li><strong>B-07.</strong> Как игрок, я хочу одной командой начать новую сессию, чтобы вернуть 100 фишек и очистить историю.</li>
@@ -940,7 +941,7 @@ struct RoundResult {
 <p><a href="#tests">Проверки и результаты</a> · <a href="#types">Общий контракт</a> · <a href="#map">Карта проекта</a></p>
 <a class="back" href="#top">↑ К оглавлению</a></section>
 <section id="input"><div class="index">Belbet &nbsp; / &nbsp; 11</div><h2 class="title">Ввод в консоли Windows</h2>
-<p><a href="https://github.com/knyazin47/belbet/blob/main/src/input/input.h">Заголовок</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/input/input.cpp">Реализация</a></p>
+<p><strong>Максим Легких</strong> (<code>realDerevensh1na715</code>) · <a href="https://github.com/knyazin47/belbet/blob/main/src/input/input.h">Заголовок</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/input/input.cpp">Реализация</a></p>
 <p><strong>B-08.</strong> Как игрок, я хочу выбирать команды одной клавишей и исправлять ставку перед подтверждением, чтобы случайное нажатие не начинало раунд.</p>
 <h3 id="input-вход-и-результат">Вход и результат</h3>
 <div class="scroll"><table>
@@ -987,7 +988,7 @@ struct RoundResult {
 <p><a href="#tests">Проверки и результаты</a> · <a href="#types">Общий контракт</a> · <a href="#map">Карта проекта</a></p>
 <a class="back" href="#top">↑ К оглавлению</a></section>
 <section id="cabinet"><div class="index">Belbet &nbsp; / &nbsp; 12</div><h2 class="title">Корпус автомата</h2>
-<p><a href="https://github.com/knyazin47/belbet/blob/main/src/cabinet/cabinet.h">Заголовок</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/cabinet/cabinet.cpp">Реализация</a></p>
+<p><strong>Илья Павильчук</strong> (<code>streng228</code>) · <a href="https://github.com/knyazin47/belbet/blob/main/src/cabinet/cabinet.h">Заголовок</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/cabinet/cabinet.cpp">Реализация</a></p>
 <p><strong>B-09.</strong> Как игрок, я хочу видеть автомат по центру окна и баланс в одном и том же углу, чтобы легко находить его на любом экране.</p>
 <h3 id="cabinet-вход-и-результат">Вход и результат</h3>
 <p><code>start(columns, rows)</code> получает размеры окна от <a href="#input">модуля ввода</a>. При запуске он один раз размещает корпус размером 71 × 24 клетки и рисует вывеску BELBET. Для переноса строк и выхода остаётся запас. Минимальный размер окна составляет 72 × 25 клеток.</p>
@@ -1031,7 +1032,7 @@ struct RoundResult {
 <p><a href="#tests">Проверки и результаты</a> · <a href="#types">Общий контракт</a> · <a href="#map">Карта проекта</a></p>
 <a class="back" href="#top">↑ К оглавлению</a></section>
 <section id="game"><div class="index">Belbet &nbsp; / &nbsp; 13</div><h2 class="title">Игровые экраны и анимация</h2>
-<p><a href="https://github.com/knyazin47/belbet/blob/main/src/game/game.h">Заголовок</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/game/game.cpp">Экраны</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/game/animation.h">Функции анимации</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/game/animation.cpp">Кадры анимации</a></p>
+<p><strong>Сергей Киман</strong> (<code>knyazin47</code>) · <a href="https://github.com/knyazin47/belbet/blob/main/src/game/game.h">Заголовок</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/game/game.cpp">Экраны</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/game/animation.h">Функции анимации</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/game/animation.cpp">Кадры анимации</a></p>
 <p><strong>B-10.</strong> Как игрок, я хочу видеть ставку, ход раунда и сумму зачисления или потери, чтобы понимать, как изменился баланс.</p>
 <h3 id="game-вход-и-результат">Вход и результат</h3>
 <p><a href="#console">Игровой цикл</a> передаёт режим, прогноз, номер раунда, ставку и баланс. Игры заранее определяют исход <code>GameOutcome</code>. Анимация воспроизводит его на <a href="#cabinet">экране автомата</a>. Итоговую сумму модуль получает вместе с записью <code>RoundResult</code>.</p>
@@ -1079,7 +1080,7 @@ struct RoundResult {
 <p><a href="#tests">Проверки и результаты</a> · <a href="#types">Общий контракт</a> · <a href="#map">Карта проекта</a></p>
 <a class="back" href="#top">↑ К оглавлению</a></section>
 <section id="reports"><div class="index">Belbet &nbsp; / &nbsp; 14</div><h2 class="title">Отчёты и статистика</h2>
-<p><a href="https://github.com/knyazin47/belbet/blob/main/src/reports/reports.h">Заголовок</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/reports/reports.cpp">Реализация</a></p>
+<p><strong>Пётр Слабодчиков</strong> (<code>qwertufif</code>) · <a href="https://github.com/knyazin47/belbet/blob/main/src/reports/reports.h">Заголовок</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/reports/reports.cpp">Реализация</a></p>
 <p><strong>B-04.</strong> Как игрок, я хочу отдельно просматривать последние раунды и статистику по играм, чтобы проверить конкретную выплату и оценить результат всей сессии.</p>
 <h3 id="reports-вход-и-результат">Вход и результат</h3>
 <p><code>reports::browse(const Session&amp; session, Chips balance)</code> читает <a href="#session">сессию</a> и текущий баланс. В главном меню клавиша <code>3</code> открывает «Итоги». Здесь видны количество раундов и чистое изменение баланса. Клавиша <code>0</code> возвращает в главное меню с результатом <code>true</code>. При конце ввода функция возвращает <code>false</code>.</p>
