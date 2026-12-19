@@ -22,6 +22,12 @@ GameOutcome evaluate777(Chips stake, int first, int second, int third) {
 }
 
 GameOutcome play777(Chips stake, std::mt19937& rng) {
+    // Пасхалка задаёт только символы. Выплата считается по общим правилам.
+    constexpr Chips easterEggStake = 67;
+    if (stake == easterEggStake) {
+        return evaluate777(stake, 7, 7, 7);
+    }
+
     std::uniform_int_distribution<int> pickIndex(0, k777SymbolCount - 1);
 
     // Выбираем индекс, а не число от 1 до 7. У всех четырёх символов равные шансы.
