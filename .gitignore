@@ -14,3 +14,7 @@
 *.exe
 *.pdb
 *.ilk
+
+# Локальная конфигурация и учебные материалы
+/deploy/docmost/
+/docs/materials/**/*.pdf

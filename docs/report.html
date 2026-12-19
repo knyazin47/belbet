@@ -83,7 +83,7 @@ figure svg{min-width:0!important;max-width:100%!important;max-height:218mm}
 </tr>
 </tbody>
 </table></div>
-<p class="note"><a href="#tests">План проверок и результаты</a></p>
+<p class="note"><strong>Проверки на Windows завершены.</strong> <a href="#tests">План проверок и результаты</a></p>
 <a class="back" href="#top">↑ К оглавлению</a></section>
 <section id="requirements"><div class="index">Belbet &nbsp; / &nbsp; 02</div><h2 class="title">Требования</h2>
 <p>Требования к сдаче задают лабораторная № 12 и памятка к отчёту. <a href="https://github.com/knyazin47/belbet/blob/main/docs/materials/README.md">Подборка лекций</a> поясняет, как вести работу. <a href="#map">Карта Belbet</a> и задания модулей описывают решения команды для этого проекта.</p>
@@ -1124,7 +1124,7 @@ struct RoundResult {
 <section id="tests"><div class="index">Belbet &nbsp; / &nbsp; 16</div><h2 class="title">Проверки</h2>
 <h3 id="tests-что-проверено">Что проверено</h3>
 <p>19 декабря 2026 года. Сравнили <a href="https://github.com/knyazin47/belbet/commit/e38d1b1">e38d1b1</a> с переработкой в <code>feature/windows-modules</code>. Собрали для Windows x64 через Zig C++17 без оптимизации и с <code>-O2 -DNDEBUG</code>. Оба EXE запустили под Wine64. Расчёты проверили на заданных значениях, для проверки переходов подавали клавиши в консоль и сверяли вывод. В решении Visual Studio один проект Belbet.</p>
-<p>Сценарии T-07–T-12 проверяют в Visual Studio на Windows. Результаты фиксируют в <a href="https://github.com/knyazin47/belbet/issues/9">задаче № 9</a>.</p>
+<p><strong>T-07–T-12 пройдены на Windows 11.</strong> 19 декабря 2026 года knyazin47 собрал и запустил Debug и Release x64 в Visual Studio 2026. Проверены три режима, ввод, отчёты, сброс, размеры окна и выход с кодом 0. <a href="https://github.com/knyazin47/belbet/issues/9">Результаты ручного прогона № 9</a>.</p>
 <h3 id="tests-контрольные-примеры-для-расчётов">Контрольные примеры для расчётов</h3>
 <p>Одинаковые контрольные примеры T-01–T-06 прошли до и после рефакторинга. Обе конфигурации новой версии также прошли проверки номера следующего раунда и определения джекпота. Чтобы проверить конкретное сочетание, передайте заданные значения в функцию расчёта. В обычной игре ожидать случайного выпадения этой комбинации не требуется.</p>
 <div class="scroll"><table>

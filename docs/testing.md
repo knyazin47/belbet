@@ -4,7 +4,7 @@
 
 19 декабря 2026 года. Сравнили [e38d1b1](https://github.com/knyazin47/belbet/commit/e38d1b1) с переработкой в `feature/windows-modules`. Собрали для Windows x64 через Zig C++17 без оптимизации и с `-O2 -DNDEBUG`. Оба EXE запустили под Wine64. Расчёты проверили на заданных значениях, для проверки переходов подавали клавиши в консоль и сверяли вывод. В решении Visual Studio один проект Belbet.
 
-Сценарии T-07–T-12 проверяют в Visual Studio на Windows. Результаты фиксируют в [задаче № 9](https://github.com/knyazin47/belbet/issues/9).
+**T-07–T-12 пройдены на Windows 11.** 19 декабря 2026 года knyazin47 собрал и запустил Debug и Release x64 в Visual Studio 2026. Проверены три режима, ввод, отчёты, сброс, размеры окна и выход с кодом 0. [Результаты ручного прогона № 9](https://github.com/knyazin47/belbet/issues/9).
 
 ## Контрольные примеры для расчётов
 
