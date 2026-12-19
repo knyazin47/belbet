@@ -1,24 +1,28 @@
 #include "roulette777/roulette777.h"  // Символы барабанов, множители выплат и объявления функций игры.
 
+bool isJackpot(const GameOutcome& game) {
+    return game.mode == GameMode::Roulette777
+        && game.values[0] == 7 && game.values[1] == 7 && game.values[2] == 7;
+}
+
 GameOutcome evaluate777(Chips stake, int first, int second, int third) {
-    Chips payout = 0;
-    const bool isTriple = first == second && second == third;
-
-    // Тройка тоже содержит пару, поэтому проверяем её первой.
-    if (isTriple && first == 7) {
-        payout = stake * k777JackpotMultiplier;
-    } else if (isTriple) {
-        payout = stake * k777TripleMultiplier;
-    } else if (first == second || first == third || second == third) {
-        payout = stake * k777PairMultiplier;
-    }
-
-    return {
+    GameOutcome game = {
         GameMode::Roulette777,
-        payout,
+        0,
         {first, second, third},
         DicePrediction::NotApplicable
     };
+    const bool isTriple = first == second && second == third;
+
+    // Тройка тоже содержит пару, поэтому проверяем её первой.
+    if (isJackpot(game)) {
+        game.payout = stake * k777JackpotMultiplier;
+    } else if (isTriple) {
+        game.payout = stake * k777TripleMultiplier;
+    } else if (first == second || first == third || second == third) {
+        game.payout = stake * k777PairMultiplier;
+    }
+    return game;
 }
 
 GameOutcome play777(Chips stake, std::mt19937& rng) {

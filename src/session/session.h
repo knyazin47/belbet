@@ -19,8 +19,8 @@ struct SessionSummary {
 
 class Session {
 public:
-    Session() = default;
     void reset();
+    RoundNumber nextRoundNumber() const;
     RoundResult record(RoundResult round);
 
     int historySize() const;
@@ -30,7 +30,6 @@ public:
 
 private:
     RoundResult history[kHistoryCapacity] = {};
-    RoundNumber total = 0;
     Chips startBalance = 0;
     SessionSummary stats = {};
 };

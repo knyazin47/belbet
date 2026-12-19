@@ -17,17 +17,15 @@ enum class WalletStatus {
 
 class Wallet {
 public:
-    Wallet();
     Chips balance() const;
     bool canPlay() const;
 
     WalletStatus checkStake(Chips stake) const;
     WalletStatus beginRound(Chips stake);
     WalletStatus finishRound(Chips payout);
-    WalletStatus settleRound(Chips stake, Chips payout);
     void reset();
 
 private:
-    Chips balance_;
+    Chips balance_ = kStartingBalance;
     Chips pendingStake_ = 0;  // Между раундами ставка равна нулю.
 };
