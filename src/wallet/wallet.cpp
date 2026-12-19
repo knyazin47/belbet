@@ -2,8 +2,6 @@
 
 #include <limits>  // Максимум типа Chips для проверки переполнения баланса.
 
-Wallet::Wallet() : balance_(kStartingBalance) {}
-
 Chips Wallet::balance() const {
     return balance_;
 }
@@ -47,15 +45,14 @@ WalletStatus Wallet::finishRound(Chips payout) {
         status = WalletStatus::BalanceOverflow;
     }
 
-    // Выплата уже включает ставку. При ошибке отменяем только исходное списание.
-    balance_ += status == WalletStatus::Ok ? payout : pendingStake_;
+    // Выплата уже включает ставку. При ошибке отменяем исходное списание.
+    if (status == WalletStatus::Ok) {
+        balance_ += payout;
+    } else {
+        balance_ += pendingStake_;
+    }
     pendingStake_ = 0;
     return status;
-}
-
-WalletStatus Wallet::settleRound(Chips stake, Chips payout) {
-    const WalletStatus status = beginRound(stake);
-    return status == WalletStatus::Ok ? finishRound(payout) : status;
 }
 
 void Wallet::reset() {
