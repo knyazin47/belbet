@@ -1,6 +1,6 @@
 # Сессия и учёт раундов
 
-**qwertufif** · [Задача № 5](https://github.com/knyazin47/belbet/issues/5) · [PR № 13](https://github.com/knyazin47/belbet/pull/13) · [Заголовок](../../src/session/session.h) · [Реализация](../../src/session/session.cpp)
+**[qwertufif](https://github.com/qwertufif)** · [Задача № 5](https://github.com/knyazin47/belbet/issues/5) · [PR № 13](https://github.com/knyazin47/belbet/pull/13) · [Заголовок](../../src/session/session.h) · [Реализация](../../src/session/session.cpp)
 
 **B-04.** Как игрок, я хочу видеть 20 последних раундов и итог всей сессии, чтобы оценить результаты каждой игры.
 

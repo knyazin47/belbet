@@ -18,19 +18,17 @@ Belbet — консольное казино на C++ с виртуальным�
 
 Код и технические требования храним в этом репозитории. Документацию к защите готовим вместе в Docmost.
 
-## Команда и исходное распределение
+## Команда и зоны ответственности
 
-| GitHub | Модуль |
+**Скрам-мастер — knyazin47.** Он координирует подготовку к защите, представляет команду и проект, объясняет, как планировали и проверяли работу.
+
+| GitHub | Модули и задачи |
 | --- | --- |
-| [knyazin47](https://github.com/knyazin47) | Рулетка «777» |
-| [realDerevensh1na715](https://github.com/realDerevensh1na715) | Кошелёк |
-| [qwertufif](https://github.com/qwertufif) | Сессия и учёт раундов |
-| [streng228](https://github.com/streng228) | Кости |
-| [BishopFly](https://github.com/BishopFly) | Управление игрой и сборка |
-
-**Скрам-мастер команды** — realDerevensh1na715.
-
-В проекте девять модулей. Для четырёх новых модулей пока нет утверждённых ответственных. Это [ввод Windows](docs/modules/input.md), [корпус автомата](docs/modules/cabinet.md), [игровой экран](docs/modules/game.md) и [отчёты](docs/modules/reports.md).
+| [knyazin47](https://github.com/knyazin47) | [Рулетка «777»](docs/modules/roulette777.md), [игровые экраны и анимация](docs/modules/game.md) |
+| [realDerevensh1na715](https://github.com/realDerevensh1na715) | [Кошелёк](docs/modules/wallet.md), [ввод Windows](docs/modules/input.md) |
+| [qwertufif](https://github.com/qwertufif) | [Сессия и учёт раундов](docs/modules/session.md), [отчёты и статистика](docs/modules/reports.md) |
+| [streng228](https://github.com/streng228) | [Кости](docs/modules/dice.md), [корпус автомата](docs/modules/cabinet.md) |
+| [BishopFly](https://github.com/BishopFly) | [Управление игрой](docs/modules/console.md), [main.cpp](src/main.cpp), [общие типы](src/common/types.h) и [сборка](docs/visual-studio.md) |
 
 ## Документация
 
