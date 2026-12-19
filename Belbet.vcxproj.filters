@@ -19,61 +19,85 @@
     <Filter Include="console">
       <UniqueIdentifier>{DB4FE603-D46D-4BC4-BD68-C445485F02B8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="input">
+      <UniqueIdentifier>{9D4E7B71-C8CF-4E8D-886B-401F45CE3F30}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="cabinet">
+      <UniqueIdentifier>{58885FBA-3D80-4040-AC25-0326D80EC56B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="game">
+      <UniqueIdentifier>{B5E25E93-1C16-4AAD-AA4E-AEA8CC126CB5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="reports">
+      <UniqueIdentifier>{27D944D0-A006-4060-834C-84296ED53CFE}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\cabinet\cabinet.h">
+      <Filter>cabinet</Filter>
+    </ClInclude>
     <ClInclude Include="src\common\types.h">
       <Filter>common</Filter>
-    </ClInclude>
-    <ClInclude Include="src\roulette777\roulette777.h">
-      <Filter>roulette777</Filter>
-    </ClInclude>
-    <ClInclude Include="src\wallet\wallet.h">
-      <Filter>wallet</Filter>
-    </ClInclude>
-    <ClInclude Include="src\dice\dice.h">
-      <Filter>dice</Filter>
-    </ClInclude>
-    <ClInclude Include="src\session\session.h">
-      <Filter>session</Filter>
     </ClInclude>
     <ClInclude Include="src\console\console.h">
       <Filter>console</Filter>
     </ClInclude>
-    <ClInclude Include="src\console\arcade.h">
-      <Filter>console</Filter>
+    <ClInclude Include="src\dice\dice.h">
+      <Filter>dice</Filter>
     </ClInclude>
-    <ClInclude Include="src\console\display.h">
-      <Filter>console</Filter>
+    <ClInclude Include="src\game\animation.h">
+      <Filter>game</Filter>
     </ClInclude>
-    <ClInclude Include="src\console\terminal.h">
-      <Filter>console</Filter>
+    <ClInclude Include="src\game\game.h">
+      <Filter>game</Filter>
+    </ClInclude>
+    <ClInclude Include="src\input\input.h">
+      <Filter>input</Filter>
+    </ClInclude>
+    <ClInclude Include="src\reports\reports.h">
+      <Filter>reports</Filter>
+    </ClInclude>
+    <ClInclude Include="src\roulette777\roulette777.h">
+      <Filter>roulette777</Filter>
+    </ClInclude>
+    <ClInclude Include="src\session\session.h">
+      <Filter>session</Filter>
+    </ClInclude>
+    <ClInclude Include="src\wallet\wallet.h">
+      <Filter>wallet</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="src\roulette777\roulette777.cpp">
-      <Filter>roulette777</Filter>
-    </ClCompile>
-    <ClCompile Include="src\wallet\wallet.cpp">
-      <Filter>wallet</Filter>
-    </ClCompile>
-    <ClCompile Include="src\dice\dice.cpp">
-      <Filter>dice</Filter>
-    </ClCompile>
-    <ClCompile Include="src\session\session.cpp">
-      <Filter>session</Filter>
+    <ClCompile Include="src\cabinet\cabinet.cpp">
+      <Filter>cabinet</Filter>
     </ClCompile>
     <ClCompile Include="src\console\console.cpp">
       <Filter>console</Filter>
     </ClCompile>
-    <ClCompile Include="src\console\arcade.cpp">
-      <Filter>console</Filter>
+    <ClCompile Include="src\dice\dice.cpp">
+      <Filter>dice</Filter>
     </ClCompile>
-    <ClCompile Include="src\console\display.cpp">
-      <Filter>console</Filter>
+    <ClCompile Include="src\game\animation.cpp">
+      <Filter>game</Filter>
     </ClCompile>
-    <ClCompile Include="src\console\terminal.cpp">
-      <Filter>console</Filter>
+    <ClCompile Include="src\game\game.cpp">
+      <Filter>game</Filter>
+    </ClCompile>
+    <ClCompile Include="src\input\input.cpp">
+      <Filter>input</Filter>
     </ClCompile>
     <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\reports\reports.cpp">
+      <Filter>reports</Filter>
+    </ClCompile>
+    <ClCompile Include="src\roulette777\roulette777.cpp">
+      <Filter>roulette777</Filter>
+    </ClCompile>
+    <ClCompile Include="src\session\session.cpp">
+      <Filter>session</Filter>
+    </ClCompile>
+    <ClCompile Include="src\wallet\wallet.cpp">
+      <Filter>wallet</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

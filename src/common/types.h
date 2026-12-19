@@ -1,7 +1,7 @@
 #pragma once
 
 using Chips = long long;
-using RoundNumber = unsigned long long;
+using RoundNumber = int;
 
 // Номер режима служит индексом в массиве статистики.
 enum class GameMode { Roulette777 = 0, DiceDuel = 1, DiceOverUnder = 2 };

@@ -50,26 +50,30 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="src\cabinet\cabinet.h" />
     <ClInclude Include="src\common\types.h" />
-    <ClInclude Include="src\roulette777\roulette777.h" />
-    <ClInclude Include="src\wallet\wallet.h" />
-    <ClInclude Include="src\dice\dice.h" />
-    <ClInclude Include="src\session\session.h" />
     <ClInclude Include="src\console\console.h" />
-    <ClInclude Include="src\console\arcade.h" />
-    <ClInclude Include="src\console\display.h" />
-    <ClInclude Include="src\console\terminal.h" />
+    <ClInclude Include="src\dice\dice.h" />
+    <ClInclude Include="src\game\animation.h" />
+    <ClInclude Include="src\game\game.h" />
+    <ClInclude Include="src\input\input.h" />
+    <ClInclude Include="src\reports\reports.h" />
+    <ClInclude Include="src\roulette777\roulette777.h" />
+    <ClInclude Include="src\session\session.h" />
+    <ClInclude Include="src\wallet\wallet.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="src\roulette777\roulette777.cpp" />
-    <ClCompile Include="src\wallet\wallet.cpp" />
-    <ClCompile Include="src\dice\dice.cpp" />
-    <ClCompile Include="src\session\session.cpp" />
+    <ClCompile Include="src\cabinet\cabinet.cpp" />
     <ClCompile Include="src\console\console.cpp" />
-    <ClCompile Include="src\console\arcade.cpp" />
-    <ClCompile Include="src\console\display.cpp" />
-    <ClCompile Include="src\console\terminal.cpp" />
+    <ClCompile Include="src\dice\dice.cpp" />
+    <ClCompile Include="src\game\animation.cpp" />
+    <ClCompile Include="src\game\game.cpp" />
+    <ClCompile Include="src\input\input.cpp" />
     <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\reports\reports.cpp" />
+    <ClCompile Include="src\roulette777\roulette777.cpp" />
+    <ClCompile Include="src\session\session.cpp" />
+    <ClCompile Include="src\wallet\wallet.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />
