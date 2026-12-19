@@ -14,6 +14,12 @@ using std::to_string;
 
 static constexpr int pageSize = 6;
 
+static const char* resultColor(Chips change) {
+    if (change > 0) return mint;
+    if (change < 0) return red;
+    return gold;
+}
+
 static void counters(int row, const string& label, const Counters& count) {
     put(row, 1, white, label);
     put(row, 11, white, to_string(count.played));
@@ -38,7 +44,7 @@ static void historyRow(int row, const RoundResult& round) {
     put(row, 7, white, name);
     put(row, 16, cyan, values);
     put(row, 24, white, to_string(round.stake));
-    put(row, 32, change < 0 ? red : change > 0 ? mint : gold, signedChips(change));
+    put(row, 32, resultColor(change), signedChips(change));
     put(row, 41, white, to_string(round.balanceAfter));
 }
 
@@ -85,14 +91,7 @@ static void statistics(const Session& session, Chips balance, bool final) {
     counters(6, "Дуэль", stats.byMode[static_cast<int>(GameMode::DiceDuel)]);
     counters(7, "Прогноз", stats.byMode[static_cast<int>(GameMode::DiceOverUnder)]);
     counters(9, "Всего", stats.overall);
-    center(11, gold, "Итог сессии   " + signedChips(stats.netChips));
-    if (final) {
-        std::cout << panel;
-        center(15, white, "Спасибо за игру!");
-        moveTo(19, 0);
-    } else {
-        menuButton(15);
-    }
+    center(11, resultColor(stats.netChips), "Итог сессии   " + signedChips(stats.netChips));
 }
 
 bool browse(const Session& session, Chips balance) {
@@ -101,6 +100,7 @@ bool browse(const Session& session, Chips balance) {
     if (choice <= 0) return choice == 0;
     if (choice == 2) {
         statistics(session, balance, false);
+        menuButton(15);
         return input::choice(0) == 0;
     }
 
@@ -114,8 +114,17 @@ bool browse(const Session& session, Chips balance) {
     }
 }
 
-void finalScreen(const Session& session, Chips balance) {
+void finalScreen(const Session& session, Chips balance, bool waitForExit) {
+    if (waitForExit) input::discardKeys();
     statistics(session, balance, true);
+    std::cout << panel;
+    center(14, white, "Спасибо за игру!");
+    if (waitForExit) {
+        const string label = "Завершить";
+        button((width - 4 - cells(label)) / 2, "0", label, 16);
+        input::choice(0);
+    }
+    moveTo(19, 0);
 }
 
 }  // namespace reports
