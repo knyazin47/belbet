@@ -87,7 +87,20 @@ static void waitFrame(int ms) {
     std::this_thread::sleep_for(std::chrono::milliseconds(ms));
 }
 
-static void marquee(bool first) {
+static constexpr int waveLength = 12;
+
+// Один шаг по палитре на кадр. Смещение даёт бегущую волну по корпусу.
+static const char* light(int frame, int offset, const char* normal) {
+    if (frame < 0) return normal;
+    static const char* colors[waveLength] = {
+        gold, "\033[38;2;255;156;86m", red, "\033[38;2;255;114;180m",
+        violet, "\033[38;2;165;144;255m", "\033[38;2;108;182;255m", cyan,
+        "\033[38;2;84;247;225m", mint, "\033[38;2;182;248;128m", "\033[38;2;255;237;100m"
+    };
+    return colors[(frame + offset) % waveLength];
+}
+
+static void marquee(bool first, int frame) {
     // Полублоки дают семь пиксельных строк в четырёх строках терминала.
     // У обеих B верхняя, средняя и нижняя перекладины одинаковой толщины.
     const char* logo[] = {
@@ -105,20 +118,18 @@ static void marquee(bool first) {
     const char* lights[] = {white, gold, "\033[38;2;255;148;74m", red};
     const char* band = "\033[48;2;64;21;40m";
     if (!compact) {
-        put(-5, -3, blue, "█");
+        put(-5, -3, light(frame, 0, blue), "█");
         std::cout << band;
         for (int x = 0; x < width + 4; ++x) std::cout << "▀";
         std::cout << "█";
     }
     for (int i = 0; i < 4; ++i) {
         const int row = i - 4;
-        const char* color = lights[i];
+        const char* color = light(frame, i + 1, lights[i]);
         // В низком окне рамка занимает верхнюю половину первой строки букв.
-        if (compact && i == 0) {
-            put(row, -3, "\033[48;2;55;109;203m", string(width + 6, ' '));
-        } else {
-            put(row, 0, band, string(width, ' '));
-        }
+        const bool border = compact && i == 0;
+        std::cout << (border ? "\033[48;2;55;109;203m" : band);
+        if (frame < 0) put(row, border ? -3 : 0, "", string(border ? width + 6 : width, ' '));
         center(row, color, compact ? compactLogo[i] : logo[i]);
         const char* stripe = i == 1 ? " * " : i == 0 ? "▄▄▄" : "▀▀▀";
         put(row, 0, color, stripe);
@@ -128,29 +139,40 @@ static void marquee(bool first) {
     std::cout << "\033[49m";
 }
 
-static void shell(bool first) {
-    std::cout << "\033[0m\033[2J";
-    for (int row = -4; row < height; ++row) {
-        put(row, -3, blue, "█");
-        std::cout << cyan << "▌" << shade << "█";
+static void cabinetLights(bool first, int frame) {
+    std::cout << "\033[49m";
+    for (int row = compact ? -3 : -4; row < height; ++row) {
+        const char* edge = light(frame, row + 5, blue);
+        put(row, -3, edge, "█");
+        std::cout << light(frame, row + 7, cyan) << "▌" << shade << "█";
         put(row, width, shade, "█");
-        std::cout << blue << "▐█";
+        std::cout << edge << "▐█";
     }
-    marquee(first);
+    marquee(first, frame);
 
-    // К передней кромке панель расходится в обе стороны. Снизу виден её торец.
+    // Перерисовываем только края панели, чтобы сохранить кнопки и баланс.
     for (int i = 1; i < 5; ++i) {
         const int side = 3 + (slope == 2 ? i * 2 : i / 2);
-        put(height + i - 1, -side, "\033[49m", "");
-        std::cout << cyan << (slope == 2 ? "▄█" : "█")
-                  << panel << string(width + 2 * (side - slope), ' ')
-                  << "\033[49m" << blue << (slope == 2 ? "█▄" : "█");
+        const int row = height + i - 1;
+        put(row, -side, light(frame, row + 5, cyan), slope == 2 ? "▄█" : "█");
+        if (frame < 0) {
+            std::cout << panel << string(width + 2 * (side - slope), ' ') << "\033[49m";
+        }
+        put(row, width + side - slope, light(frame, row + 5, blue), slope == 2 ? "█▄" : "█");
     }
     const int edge = slope == 2 ? 11 : 5;
+    std::cout << front;
+    put(bottom, 2 - edge, light(frame, 23, blue), "≡ ≡ ≡ ≡");
+    center(bottom, light(frame, 24, red), "━━━");
+    std::cout << glass;
+}
+
+static void shell(bool first) {
+    std::cout << "\033[0m\033[2J";
+    const int edge = slope == 2 ? 11 : 5;
     put(bottom, -edge, front, string(width + 2 * edge, ' '));
-    put(bottom, 2 - edge, blue, "≡ ≡ ≡ ≡");
     center(bottom, shade, "▐███████▌");
-    center(bottom, red, "━━━");
+    cabinetLights(first, -1);
 }
 
 // Счётчик фишек занимает нижний правый угол корпуса на всех экранах.
@@ -336,6 +358,7 @@ void rules(Chips balance) {
     payouts(GameMode::DiceDuel, 6);
     ruleTitle(9, "КОСТИ   /   ВЫШЕ ИЛИ НИЖЕ 7");
     payouts(GameMode::DiceOverUnder, 10);
+    center(13, violet, "Демо в рулетке: ставка " + to_string(k777DemoStake) + " гарантирует 777");
     std::cout << panel;
     center(14, white, "Ставка " + to_string(kMinStake) + "–" + to_string(kMaxStake)
         + ". Выплата включает ставку.");
@@ -449,6 +472,7 @@ void chooseDice(Chips balance) {
 static void table(GameMode mode, DicePrediction prediction, RoundNumber number, Chips stake) {
     scoreboard(gameName(mode, prediction), number, stake);
     if (mode == GameMode::Roulette777) {
+        if (stake == k777DemoStake) center(13, muted, "ДЕМО");
         for (int x = 0; x <= 34; x += 17) {
             window(x, cyan);
             reel(x, 0, white);
@@ -501,11 +525,38 @@ static void resultBlock(const char* color, const string& label, Chips amount) {
     std::cout << panel << " │ " << value << ' ' << glass;
 }
 
+static void celebrateJackpot() {
+    terminal::beginAnimation();
+    // Два прохода волны. В последнем кадре возвращаем обычные цвета.
+    for (int frame = 0; frame < 2 * waveLength; ++frame) {
+        cabinetLights(false, frame);
+        for (int i = 0; i < 3; ++i) {
+            const int x = 17 * i;
+            window(x, light(frame, 8 - 3 * i, gold));
+            reel(x, 0, light(frame, 6 - 3 * i, gold));
+        }
+        const int distance = 10 + frame % waveLength;
+        put(11, width / 2 - distance, light(frame, 0, gold), "*");
+        put(11, width / 2 + distance, light(frame, 0, gold), "*");
+        waitFrame(95);
+        put(11, width / 2 - distance, glass, " ");
+        put(11, width / 2 + distance, glass, " ");
+    }
+    cabinetLights(false, -1);
+    for (int x = 0; x <= 34; x += 17) {
+        window(x, gold);
+        reel(x, 0, gold);
+    }
+    terminal::endAnimation();
+}
+
 void result(const RoundResult& round) {
     const GameOutcome& game = round.outcome;
+    showBalance(round.balanceAfter);
     // Игрок видит зачисление после остановки. Чистый итог остаётся в истории.
     if (game.mode == GameMode::Roulette777 && game.payout == k777JackpotMultiplier * round.stake) {
         resultBlock(violet, "ДЖЕКПОТ", game.payout);
+        celebrateJackpot();
     } else if (game.payout > round.stake) {
         resultBlock(mint, "ВЫИГРЫШ", game.payout);
     } else if (game.payout == round.stake) {
@@ -513,8 +564,6 @@ void result(const RoundResult& round) {
     } else {
         resultBlock(red, "ПРОИГРЫШ", game.payout - round.stake);
     }
-    showBalance(round.balanceAfter);
-
     const bool repeat = round.balanceAfter >= round.stake;
     const bool canPlay = round.balanceAfter >= kMinStake;
     if (!repeat) {
@@ -538,6 +587,7 @@ static void historyRow(int row, const RoundResult& round) {
     string name = "777";
     string values = to_string(game.values[0]) + " " + to_string(game.values[1]);
     if (game.mode == GameMode::Roulette777) {
+        if (round.stake == k777DemoStake) name = "777 демо";
         values += " " + to_string(game.values[2]);
     } else if (game.mode == GameMode::DiceDuel) {
         name = "Дуэль";

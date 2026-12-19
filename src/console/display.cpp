@@ -35,7 +35,8 @@ void printRules(GameMode mode, std::ostream& out) {
     if (mode == GameMode::Roulette777) {
         out << "    777 — x" << k777JackpotMultiplier << ", другая тройка — x"
             << k777TripleMultiplier << ", пара — x" << k777PairMultiplier
-            << ".\n    Три разных символа — проигрыш.\n";
+            << ".\n    Три разных символа — проигрыш.\n"
+            << "    Демо: ставка " << k777DemoStake << " гарантирует 777.\n";
     } else if (mode == GameMode::DiceDuel) {
         out << "    Ваш кубик больше — x" << kDiceWinMultiplier
             << ", равен — возврат.\n    Меньше — проигрыш.\n";
@@ -87,6 +88,7 @@ void printRound(const RoundResult& round, std::ostream& out) {
     const GameOutcome& game = round.outcome;
     out << '\n' << line << "    Раунд №" << round.number << " | " << modeName(game.mode) << "\n\n";
     if (game.mode == GameMode::Roulette777) {
+        if (round.stake == k777DemoStake) out << "    ДЕМО\n";
         showReels(game, out);
     } else {
         showDice(game, out);
@@ -118,7 +120,8 @@ static void printHistoryRow(const RoundResult& round, std::ostream& out) {
     const GameOutcome& game = round.outcome;
     out << "    " << std::setw(3) << round.number << "   ";
     if (game.mode == GameMode::Roulette777) {
-        out << "777       " << game.values[0] << ' ' << game.values[1] << ' ' << game.values[2];
+        out << (round.stake == k777DemoStake ? "777 демо  " : "777       ")
+            << game.values[0] << ' ' << game.values[1] << ' ' << game.values[2];
     } else {
         if (game.mode == GameMode::DiceDuel) {
             out << "Дуэль     ";

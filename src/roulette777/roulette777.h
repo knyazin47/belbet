@@ -7,6 +7,7 @@
 // Игра и анимация показывают одни и те же четыре символа.
 inline constexpr int k777SymbolCount = 4;
 inline constexpr int k777Symbols[k777SymbolCount] = {1, 2, 3, 7};
+inline constexpr Chips k777DemoStake = 67;
 
 // Консоль использует эти множители, когда показывает правила игры.
 inline constexpr Chips k777JackpotMultiplier = 5;
