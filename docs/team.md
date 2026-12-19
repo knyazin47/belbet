@@ -1,11 +1,29 @@
 # Как работать над Belbet
 
+## Где посмотреть вклад участников
+
+[Основная история](https://github.com/knyazin47/belbet/commits/main/) показывает, как собрали игру. В среднем столбце указаны изменения, которые участники предложили для `main`. Справа указаны запросы на перенос готового кода в отдельную ветку `rebuild/assembly`.
+
+| Участник | Первоначальная работа в `main` | Перенос в `rebuild/assembly` |
+| --- | --- | --- |
+| knyazin47 | [№ 2 · «777»](https://github.com/knyazin47/belbet/pull/2), [№ 27 · разделение консоли](https://github.com/knyazin47/belbet/pull/27) | [№ 34 · «777»](https://github.com/knyazin47/belbet/pull/34), [№ 35 · экраны](https://github.com/knyazin47/belbet/pull/35) |
+| realDerevensh1na715 | [№ 1 · кошелёк и типы](https://github.com/knyazin47/belbet/pull/1) | [№ 37 · кошелёк](https://github.com/knyazin47/belbet/pull/37), [№ 38 · ввод](https://github.com/knyazin47/belbet/pull/38) |
+| qwertufif | [№ 13 · сессия](https://github.com/knyazin47/belbet/pull/13) | [№ 39 · сессия](https://github.com/knyazin47/belbet/pull/39), [№ 40 · отчёты](https://github.com/knyazin47/belbet/pull/40) |
+| streng228 | [№ 15 · кости](https://github.com/knyazin47/belbet/pull/15) | [№ 41 · кости](https://github.com/knyazin47/belbet/pull/41), [№ 42 · корпус](https://github.com/knyazin47/belbet/pull/42) |
+| BishopFly | [№ 16 · меню и запуск](https://github.com/knyazin47/belbet/pull/16) | [№ 36 · управление игрой, точка входа и типы](https://github.com/knyazin47/belbet/pull/36) |
+
+В каждом PR видны целевая ветка, автор запроса и участник, который выполнил слияние. Например, BishopFly открыл [№ 36](https://github.com/knyazin47/belbet/pull/36) и создал [коммит модуля](https://github.com/knyazin47/belbet/pull/36/commits). Слияние выполнил knyazin47. В [ветке сборки](https://github.com/knyazin47/belbet/tree/rebuild/assembly) собраны девять переносов уже существующих модулей. Для запуска используется `main`.
+
+## Рабочие материалы команды
+
+Публичные [задачи](https://github.com/knyazin47/belbet/issues?q=is%3Aissue), [спринты](opi.md#план-release1) и [описания модулей](specification.md) доступны без входа. Для доски и Docmost нужны права доступа.
+
 | Где | Для чего |
 | --- | --- |
 | [Мои задачи](https://github.com/users/knyazin47/projects/4/views/2) | Открытые задачи, назначенные на текущего пользователя GitHub. |
 | [Доска команды](https://github.com/users/knyazin47/projects/4/views/1) | Кто что делает, кого ждут и что пора проверить. Карточка открывает саму задачу. |
 | [Спринт 1](https://github.com/users/knyazin47/projects/4/views/3) | 12–16 декабря. Первоначальный план сборки пяти модулей в [Visual Studio](visual-studio.md). |
-| [Спринт 2](https://github.com/users/knyazin47/projects/4/views/4) | 17–19 декабря. Проверяем игру, готовим отчёт и показываем Release1. |
+| [Спринт 2](https://github.com/users/knyazin47/projects/4/views/4) | 17–19 декабря. Завершили сборку и проверку игры. Приложение показали на лекции. |
 | [Docmost · Belbet](https://belbet.hmara.by/s/belbet) | Совместные записи, схемы, журнал проверок и подготовка отчёта. Нужен отдельный вход по приглашению. |
 | [Карта кода](specification.md) | Девять модулей, ответственные, интерфейсы и зависимости. |
 
@@ -46,7 +64,7 @@
 
 ## Где править документы
 
-- В GitHub ведём [контракт](contracts/types.md), требования к функциям, [истории и критерии приёмки](opi.md), [тест-кейсы и подтверждённые результаты](testing.md). Изменения интерфейса и соответствующего кода отправляем вместе.
-- В Docmost ведём [протоколы встреч](https://belbet.hmara.by/s/belbet/p/03-sprint-i-vstrechi-WnPNmVZNU9), материалы для защиты и [черновик отчёта](https://belbet.hmara.by/s/belbet/p/05-otchyot-i-demonstratsiya-PDZK8fcOEb). После согласования новой структуры перенесём из GitHub актуальные описания модулей, схемы и результаты проверок. Автоматической синхронизации нет.
-- В конце спринта проверьте экспорт HTML без авторизации и сети. Проверьте, как отображаются схемы Mermaid на странице «777». Для автономной сдачи добавьте в отчёт изображения схем, сохранив редактируемые оригиналы. В закрытые ссылки преподаватель сможет зайти только при наличии доступа.
-- Не размещайте в задачах, коммитах или Wiki пароли и ссылки для вступления в команду. GitHub Actions для этой работы настраивать не требуется.
+- В GitHub ведём [контракт](contracts/types.md), требования к функциям, [истории и критерии приёмки](opi.md), [сценарии и результаты проверок](testing.md). Изменения интерфейса и соответствующего кода отправляем вместе.
+- В [Docmost](https://belbet.hmara.by/s/belbet/p/ZqmSPt1m0o) есть техническое задание, спецификации, схемы, [итоги спринтов](https://belbet.hmara.by/s/belbet/p/WnPNmVZNU9) и журнал ошибок. После правок в GitHub отдельно сверяем соответствующую страницу. Автоматической синхронизации нет.
+- Для чтения без входа используйте [автономный отчёт](report.html). При изменении схемы обновите её в Markdown и в отчёте. Проверьте открытие HTML без сети.
+- Не размещайте в задачах, коммитах и документации пароли, личные адреса и ссылки для вступления в команду.
