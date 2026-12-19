@@ -6,5 +6,5 @@ class Session;
 
 namespace reports {
     bool browse(const Session& session, Chips balance);
-    void finalScreen(const Session& session, Chips balance);
+    void finalScreen(const Session& session, Chips balance, bool waitForExit);
 }
