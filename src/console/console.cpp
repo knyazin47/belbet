@@ -117,12 +117,17 @@ void runConsole() {
     std::mt19937 rng(seed());
     std::string message;
     bool first = true;
+    bool waitForExit = false;
     while (true) {
         game::menu(wallet.balance(), first, message);
         first = false;
         message.clear();
         const int key = input::choice(5);
-        if (key <= 0) break;
+        if (key <= 0) {
+            // При конце ввода ждать ещё одну клавишу нельзя.
+            waitForExit = key == 0;
+            break;
+        }
 
         if (key == 3) {
             if (!reports::browse(session, wallet.balance())) break;
@@ -145,5 +150,5 @@ void runConsole() {
             if (!playTable(wallet, session, rng, mode, message)) break;
         }
     }
-    reports::finalScreen(session, wallet.balance());
+    reports::finalScreen(session, wallet.balance(), waitForExit);
 }
