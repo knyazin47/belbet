@@ -2,17 +2,17 @@
 
 ## Где посмотреть вклад участников
 
-[Основная история](https://github.com/knyazin47/belbet/commits/main/) показывает, как собрали игру. В среднем столбце указаны изменения, которые участники предложили для `main`. Справа указаны запросы на перенос готового кода в отдельную ветку `rebuild/assembly`.
+В [истории `main`](https://github.com/knyazin47/belbet/commits/main/) видны оба этапа работы. Сначала команда собрала игру, затем участники перенесли девять готовых модулей через отдельные PR. В таблице можно открыть каждый запрос и сам коммит участника.
 
-| Участник | Первоначальная работа в `main` | Перенос в `rebuild/assembly` |
+| Участник | Первоначальная работа | Перенос готовых модулей в общую сборку |
 | --- | --- | --- |
-| knyazin47 | [№ 2 · «777»](https://github.com/knyazin47/belbet/pull/2), [№ 27 · разделение консоли](https://github.com/knyazin47/belbet/pull/27) | [№ 34 · «777»](https://github.com/knyazin47/belbet/pull/34), [№ 35 · экраны](https://github.com/knyazin47/belbet/pull/35) |
-| realDerevensh1na715 | [№ 1 · кошелёк и типы](https://github.com/knyazin47/belbet/pull/1) | [№ 37 · кошелёк](https://github.com/knyazin47/belbet/pull/37), [№ 38 · ввод](https://github.com/knyazin47/belbet/pull/38) |
-| qwertufif | [№ 13 · сессия](https://github.com/knyazin47/belbet/pull/13) | [№ 39 · сессия](https://github.com/knyazin47/belbet/pull/39), [№ 40 · отчёты](https://github.com/knyazin47/belbet/pull/40) |
-| streng228 | [№ 15 · кости](https://github.com/knyazin47/belbet/pull/15) | [№ 41 · кости](https://github.com/knyazin47/belbet/pull/41), [№ 42 · корпус](https://github.com/knyazin47/belbet/pull/42) |
-| BishopFly | [№ 16 · меню и запуск](https://github.com/knyazin47/belbet/pull/16) | [№ 36 · управление игрой, точка входа и типы](https://github.com/knyazin47/belbet/pull/36) |
+| knyazin47 | [№ 2 · «777»](https://github.com/knyazin47/belbet/pull/2), [№ 27 · разделение консоли](https://github.com/knyazin47/belbet/pull/27) | [№ 34 · «777»](https://github.com/knyazin47/belbet/pull/34) · [коммит](https://github.com/knyazin47/belbet/commit/f8bcf46dc44224200b130ed36f54f70b9b5c45c5), [№ 35 · экраны](https://github.com/knyazin47/belbet/pull/35) · [коммит](https://github.com/knyazin47/belbet/commit/fd0f60b9d29d21dffbe1f99b5319018f68dee1f2) |
+| realDerevensh1na715 | [№ 1 · кошелёк и типы](https://github.com/knyazin47/belbet/pull/1) | [№ 37 · кошелёк](https://github.com/knyazin47/belbet/pull/37) · [коммит](https://github.com/knyazin47/belbet/commit/21609d9002d6f04476bb468da0dd8fe69899857b), [№ 38 · ввод](https://github.com/knyazin47/belbet/pull/38) · [коммит](https://github.com/knyazin47/belbet/commit/ab084862a04522370f675440ba9e595a9431b8ef) |
+| qwertufif | [№ 13 · сессия](https://github.com/knyazin47/belbet/pull/13) | [№ 39 · сессия](https://github.com/knyazin47/belbet/pull/39) · [коммит](https://github.com/knyazin47/belbet/commit/87092065e2dde4c7e269ec5437953447fc56fbe9), [№ 40 · отчёты](https://github.com/knyazin47/belbet/pull/40) · [коммит](https://github.com/knyazin47/belbet/commit/10193af44e2712fd6747b5a1c05595dee61e7d3b) |
+| streng228 | [№ 15 · кости](https://github.com/knyazin47/belbet/pull/15) | [№ 41 · кости](https://github.com/knyazin47/belbet/pull/41) · [коммит](https://github.com/knyazin47/belbet/commit/06fbffcafd338ff8e532e29b043b9f43add308b1), [№ 42 · корпус](https://github.com/knyazin47/belbet/pull/42) · [коммит](https://github.com/knyazin47/belbet/commit/8229b426aeaec6c873e41de37b3173d398249721) |
+| BishopFly | [№ 16 · меню и запуск](https://github.com/knyazin47/belbet/pull/16) | [№ 36 · управление игрой, точка входа и типы](https://github.com/knyazin47/belbet/pull/36) · [коммит](https://github.com/knyazin47/belbet/commit/1df51f537502d167ed90753221289750eec79f31) |
 
-В каждом PR видны целевая ветка, автор запроса и участник, который выполнил слияние. Например, BishopFly открыл [№ 36](https://github.com/knyazin47/belbet/pull/36) и создал [коммит модуля](https://github.com/knyazin47/belbet/pull/36/commits). Слияние выполнил knyazin47. В [ветке сборки](https://github.com/knyazin47/belbet/tree/rebuild/assembly) собраны девять переносов уже существующих модулей. Для запуска используется `main`.
+Например, BishopFly открыл [PR № 36](https://github.com/knyazin47/belbet/pull/36) и добавил код управления игрой. knyazin47 принял этот PR. Поэтому у коммита модуля и слияния разные авторы. Все девять переносов вошли в `main`. Временные ветки сборки удалены.
 
 ## Рабочие материалы команды
 
@@ -30,6 +30,8 @@
 Войдите в GitHub под своим аккаунтом, примите приглашение в Belbet и откройте [Projects репозитория](https://github.com/knyazin47/belbet/projects) или прямую ссылку на доску. Если в «Моих задачах» пусто, найдите карточку на общей доске и проверьте поле Assignees.
 
 ## От задачи до приёмки
+
+Если у вас осталась копия до пересборки истории, сохраните свои правки и клонируйте репозиторий в новую папку. Переносите только нужные изменения. Слияние старой и новой истории вернёт удалённые файлы.
 
 1. Откройте «Мои задачи». Выберите доступную задачу и прочитайте условия. Если ждёте другой модуль, укажите в комментарии номер блокирующей задачи и что нужно от исполнителя.
 2. Когда начнёте работу, на доске перетащите карточку из «К выполнению» в «В работе». У каждого задания остаётся тот же номер.
