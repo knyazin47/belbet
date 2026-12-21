@@ -13,7 +13,8 @@ Belbet — консольное казино на C++ с виртуальным�
 | [Требования и план](docs/opi.md) | Десять пользовательских историй, критерии приёмки и итоги [первого](https://github.com/knyazin47/belbet/milestone/1?closed=1) и [второго](https://github.com/knyazin47/belbet/milestone/2?closed=1) спринтов. |
 | [Устройство программы](docs/specification.md) | Почему из пяти модулей получилось девять, как проходит раунд и [какие данные передают функции](docs/contracts/types.md). |
 | [Работа команды](docs/team.md) | Кто открыл запросы на слияние, в какие ветки попали изменения и где посмотреть коммиты. |
-| [Проверки и исправления](docs/testing.md) | Контрольные примеры, результаты [прогона на Windows](https://github.com/knyazin47/belbet/issues/9) и журнал ошибок. |
+| [Проверки и исправления](docs/testing.md) | Контрольные примеры, результаты [прогона на Windows](https://github.com/knyazin47/belbet/issues/9). |
+| [Баг-репорты](docs/bugs/README.md) | Восемь исправленных ошибок. Примеры с [переполнением ставки](docs/bugs/BR-04.md) и [подключением консоли](docs/bugs/BR-08.md). |
 
 В [истории B-08](docs/modules/input.md) игрок вводит ставку целым числом. Ошибка [№ 18](https://github.com/knyazin47/belbet/issues/18) мешала отличить буквы от слишком большого числа. В [PR № 19](https://github.com/knyazin47/belbet/pull/19) эти случаи разделили. В [T-10](docs/testing.md#ручные-сценарии-для-windows) указано, как повторить проверку.
 

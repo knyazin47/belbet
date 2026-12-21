@@ -1,6 +1,7 @@
 name: Ошибка Belbet
 description: Описать воспроизводимую ошибку игры или сборки
 title: "[Ошибка] "
+labels: ["bug"]
 body:
   - type: dropdown
     id: module
@@ -57,3 +58,8 @@ body:
       label: Влияние
       options:
         - label: Блокирует сборку или показ на лекции
+  - type: markdown
+    attributes:
+      value: |
+        После исправления укажите причину, ссылку на коммит и результат повторной проверки.
+        [Примеры баг-репортов](https://github.com/knyazin47/belbet/tree/main/docs/bugs)

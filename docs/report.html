@@ -35,6 +35,35 @@ tr,figure{break-inside:avoid}table{font-size:9pt;min-width:0}pre{white-space:pre
 h2,h3,h4{break-after:avoid}.scroll,pre,figure{overflow:visible}
 figure svg{min-width:0!important;max-width:100%!important;max-height:218mm}
 }
+/* Журнал дефектов */
+#bugs .bug-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.bug-list a{background:#f4f8f7;border:1px solid #d5e4df;border-radius:8px;display:grid;grid-template-columns:auto 1fr;align-content:start;column-gap:.8rem;padding:1rem;text-decoration:none}
+.bug-list a:hover,.bug-list a:focus-visible{border-color:currentColor;background:#eff6f2}
+.bug-list b{font:700 .88rem/1.6 monospace;color:#80560d}
+.bug-list span{font-weight:600;line-height:1.4}
+.bug-list small{grid-column:2;color:#435d66;margin-top:.35rem}
+.defect{border-top:3px solid #16484a;margin:2.1rem 0 0;padding-top:1.2rem;scroll-margin-top:.8rem}
+.defect .line,.defect .refs{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.45rem 1rem;font-size:.92em}
+.defect .line strong{color:#435d66;letter-spacing:.025em}
+.defect .line span{font-weight:600;color:#145b41;background:#def3e9;padding:.23rem .65rem;border-radius:6px}
+.defect h3{margin:.65rem 0 .45rem;font-size:clamp(1.25rem,3vw,1.58rem);line-height:1.24}
+.defect .versions{font-size:.92em;color:#435d66}
+.defect p,.defect ol{margin:.25rem 0 .5rem}
+.defect h4{margin:1rem 0 .15rem;color:#153a41;font-size:1.02em}
+.defect ol{padding-left:1.35rem}
+.defect li{margin-bottom:.2rem}
+.defect code{background:#142d370a;padding:.02rem .18rem;border-radius:3px;white-space:normal}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:1.1rem 0}
+.compare>div,.proof{border-radius:6px;background:#eef4f7;padding:.9rem 1.1rem;border-left:3px solid #8da7b7}
+.compare>div+div{background:#fdf3ed;border-color:#bf6945}
+.compare>div+div h4{color:#873413}
+.defect .proof{margin:1.1rem 0;background:#edf8f3;border-color:#328464}
+.defect .proof h4{color:#166344}
+.defect :is(.compare,.proof) h4{margin:0}
+.defect :is(.compare,.proof) p{margin-bottom:0}
+@media(max-width:740px){#bugs .bug-list,.compare{grid-template-columns:1fr}.bug-list a{padding:.8rem}.defect .versions{line-height:1.8}}
+@media print{.defect{break-before:page;border-top:0;padding:0}.defect .refs>a{display:none}#bugs{break-before:page}.defect,.bug-list{print-color-adjust:exact}}
+
 </style></head>
 <body><header id="top"><div><small>ОПИ &nbsp; / &nbsp; 6 ПИ &nbsp; / &nbsp; подгруппа 1 &nbsp; / &nbsp; «Грязнульки»</small>
 <h1>Belbet</h1><p>Консольное казино на C++17 с виртуальными фишками</p>
@@ -42,7 +71,7 @@ figure svg{min-width:0!important;max-width:100%!important;max-height:218mm}
 <main><nav aria-label="Разделы отчёта">
 <p><strong>Проект</strong><a href="#team">Команда</a><a href="#requirements">Требования</a><a href="#plan">Спринты</a><a href="#map">Архитектура</a><a href="#types">Контракт</a></p>
 <p><strong>Модули</strong><a href="#roulette777">Рулетка «777»</a><a href="#wallet">Кошелёк</a><a href="#dice">Кости</a><a href="#session">Сессия и учёт раундов</a><a href="#console">Консоль и игровой цикл</a><a href="#input">Ввод в консоли Windows</a><a href="#cabinet">Корпус автомата</a><a href="#game">Игровые экраны и анимация</a><a href="#reports">Отчёты и статистика</a></p>
-<p><strong>Проверка</strong><a href="#build">Сборка</a><a href="#tests">Проверки</a></p>
+<p><strong>Проверка</strong><a href="#build">Сборка</a><a href="#tests">Проверки</a><a href="#bugs">Баг-репорты</a></p>
 </nav>
 <section id="team"><div class="index">Belbet &nbsp; / &nbsp; 01</div><h2 class="title">Команда</h2>
 <p>Игрок выбирает «777» или кости, делает ставку и следит за балансом. Задача команды — связать игровые правила, расчёт фишек и историю сессии в одном приложении для Windows.</p>
@@ -84,7 +113,7 @@ figure svg{min-width:0!important;max-width:100%!important;max-height:218mm}
 </tr>
 </tbody>
 </table></div>
-<p class="note"><strong>Проверки на Windows завершены.</strong> <a href="#tests">План проверок и результаты</a></p>
+<p class="note"><strong>Проверки на Windows завершены.</strong> <a href="#tests">План проверок и результаты</a> · <a href="#bugs">Баг-репорты</a></p>
 <a class="back" href="#top">↑ К оглавлению</a></section>
 <section id="requirements"><div class="index">Belbet &nbsp; / &nbsp; 02</div><h2 class="title">Требования</h2>
 <p>Требования к сдаче задают лабораторная № 12 и памятка к отчёту. <a href="https://github.com/knyazin47/belbet/blob/main/docs/materials/README.md">Подборка лекций</a> поясняет, как вести работу. <a href="#map">Карта Belbet</a> и задания модулей описывают решения команды для этого проекта.</p>
@@ -1252,39 +1281,112 @@ struct RoundResult {
 <p>Во время игры координаты фиксированы. Изменение размера после появления автомата в требования не входит. Для показа откройте развёрнутый Windows Terminal до запуска EXE.</p>
 
 <h3 id="tests-журнал-исправлений">Журнал исправлений</h3>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Условия и симптом</th>
-<th>Причина и изменение</th>
-<th>Повторная проверка</th>
-</tr>
-</thead>
-<tbody>
-<tr><td>Сводка исчезала при автоматическом закрытии окна.</td><td>В <a href="https://github.com/knyazin47/belbet/pull/33">PR № 33</a> добавили ожидание второго нажатия <code>0</code>.</td><td>T-07 и T-12. Сводка остаётся до команды «Завершить».</td></tr>
-<tr>
-<td>В <a href="https://github.com/knyazin47/belbet/commit/e38d1b1">e38d1b1</a> в терминале 60 × 23 ввести 50 нулей в поле ставки и нажать Enter. Цифры попадали на рамку, ввод воспринимался как отмена.</td>
-<td>Терминал сам печатал всю строку. Теперь <a href="https://github.com/knyazin47/belbet/blob/main/src/input/input.cpp">модуль ввода</a> выводит до 20 знаков, считает лишние и отклоняет слишком длинную строку.</td>
-<td>T-10. Те же 50 нулей дали «Слишком длинная ставка». Запрос ставки остался открыт.</td>
-</tr>
-<tr>
-<td>До <a href="https://github.com/knyazin47/belbet/commit/7e826e5">7e826e5</a> буквы и переполнение числа приводили к одной ошибке.</td>
-<td>Разделили обработку двух исключений при переводе строки в число.</td>
-<td>T-10. Для <code>10abc</code> программа просит целое число, для значения выше максимума сообщает о слишком большом числе.</td>
-</tr>
-<tr>
-<td>В <a href="https://github.com/knyazin47/belbet/commit/f544f6f">f544f6f</a> компилятор не нашёл тип <code>Session</code> при интеграции.</td>
-<td>Заголовок объявлял отдельные функции. <a href="https://github.com/knyazin47/belbet/commit/24b3c50">Объединили данные и операции в классе</a>.</td>
-<td><a href="#session-результаты-проверки">Первый прогон</a> и повтор T-05 подтвердили порядок записей и счётчики.</td>
-</tr>
-<tr>
-<td>После <a href="https://github.com/knyazin47/belbet/pull/1">PR № 1</a> сборка на системе с учётом регистра не находила <code>wallet/wallet.h</code>.</td>
-<td>Регистр имени файла и пути в <code>#include</code> различался. <a href="https://github.com/knyazin47/belbet/commit/0e75e41">Исправили имена файлов</a>.</td>
-<td>Модуль собирается с путём поиска <code>src</code>. T-02 пройден.</td>
-</tr>
-</tbody>
-</table></div>
+<p><a href="#bugs">Восемь баг-репортов</a> с условиями воспроизведения, причинами и результатами повторной проверки.</p>
 <p><a href="#plan-задачи-спринта">Задачи спринта</a> · <a href="#map-где-работать">Модули</a> · Лекция 15, стр. 7 и 15–18</p>
+<a class="back" href="#top">↑ К оглавлению</a></section>
+<section id="bugs"><div class="index">Belbet &nbsp; / &nbsp; 17</div><h2 class="title">Баг-репорты</h2><p>Все восемь ошибок исправлены. Выберите карточку, чтобы увидеть шаги воспроизведения, причину и результат повторной проверки.</p>
+<h3>Ввод ставки</h3><div class="bug-list">
+<a href="#br-04"><b>BR-04</b><span>Переполнение ставки выглядит как ошибка формата</span><small>T-10 ↗</small></a>
+<a href="#br-05"><b>BR-05</b><span>Длинная строка перекрывает рамку и отменяет ставку</span><small>T-10 и T-11 ↗</small></a>
+</div>
+<h3>Интерфейс и выход</h3><div class="bug-list">
+<a href="#br-06"><b>BR-06</b><span>После проигрыша кнопки смещаются вправо</span><small>T-11 ↗</small></a>
+<a href="#br-07"><b>BR-07</b><span>При выходе окно закрывается раньше, чем можно прочитать итог</span><small>T-07 ↗</small></a>
+</div>
+<h3>Сборка и подключение модулей</h3><div class="bug-list">
+<a href="#br-01"><b>BR-01</b><span>Компилятор не находит wallet.h</span><small>Сборка и T-02 ↗</small></a>
+<a href="#br-02"><b>BR-02</b><span>При подключении истории не определён тип Session</span><small>Сборка и T-05 ↗</small></a>
+<a href="#br-03"><b>BR-03</b><span>Visual Studio 2026 требует старый набор инструментов</span><small>Сборка x64 ↗</small></a>
+<a href="#br-08"><b>BR-08</b><span>Сборка останавливается на console/console.h</span><small>Общая сборка ↗</small></a>
+</div>
+<article id="br-04" class="defect">
+<div class="line"><strong>BR-04 &nbsp; / &nbsp; Ввод ставки</strong><span>✓ Исправлено и проверено</span></div>
+<h3>Переполнение ставки выглядит как ошибка формата</h3>
+<div class="versions">Неверная подсказка &nbsp; · &nbsp; До <a href="https://github.com/knyazin47/belbet/commit/df8b8af">df8b8af</a> &nbsp; · &nbsp; Исправление <a href="https://github.com/knyazin47/belbet/commit/7e826e5">7e826e5</a></div>
+<h4>Как воспроизвести</h4><p>«777», баланс 100. BishopFly заметил ошибку на Windows. Команда повторила её на Linux x64 с C++17. Для сравнения взята версия с исправленными путями к файлам.</p><ol><li>Ввести <code>99999999999999999999999</code> (23 девятки) и нажать Enter.</li><li>В том же поле проверить <code>12abc</code>, затем <code>101</code>. Каждый ввод подтвердить отдельно.</li></ol>
+<div class="compare"><div><h4>Ожидали</h4><p>В первом случае число не помещается в тип <code>Chips</code>, во втором есть буквы, в третьем не хватает фишек. Игрок должен понимать, что исправить.</p></div><div><h4>Получили</h4><p>Для первых двух строк программа выводит одинаковое сообщение «Введите целое число.».</p></div></div>
+<h4>Причина</h4><p>Функция разбора возвращала <code>false</code> и при переполнении <code>std::stoll</code>, и при наличии букв после цифр. Код, который показывал подсказку, уже не знал причину отказа.</p>
+<h4>Исправление</h4><p>Разделили ошибки преобразования и проверку остатка строки. Баланс проверяется после успешного разбора числа.</p>
+<div class="proof"><h4>Повторная проверка · T-10</h4><p>В Release1 строка <code>10abc</code> дала «Введите целое число.», а <code>9223372036854775808</code> вызвало «Число слишком большое.». При <code>101</code> фишек не хватило. Баланс остался 100, новых раундов нет. Для переполнения берём 19 цифр, потому что 23 девятки теперь отклоняются по длине ещё до преобразования.</p></div>
+<div class="refs"><span><a href="https://github.com/knyazin47/belbet/issues/18">Задача № 18</a> · <a href="https://github.com/knyazin47/belbet/pull/19">PR № 19</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/input/input.cpp">Разбор ставки</a></span><a href="#bugs">↑ К списку ошибок</a></div>
+</article>
+<article id="br-05" class="defect">
+<div class="line"><strong>BR-05 &nbsp; / &nbsp; Ввод ставки</strong><span>✓ Исправлено и проверено</span></div>
+<h3>Длинная строка перекрывает рамку и отменяет ставку</h3>
+<div class="versions">Ложная отмена &nbsp; · &nbsp; До <a href="https://github.com/knyazin47/belbet/commit/e38d1b1">e38d1b1</a> &nbsp; · &nbsp; Исправление <a href="https://github.com/knyazin47/belbet/commit/735c945">735c945</a></div>
+<h4>Как воспроизвести</h4><p>Старая версия, терминал 60 × 23. При таком размере она позволяла открыть игру.</p><ol><li>Открыть «777» и перейти к ставке.</li><li>Ввести 50 нулей подряд и нажать Enter.</li></ol>
+<div class="compare"><div><h4>Ожидали</h4><p>Строка остаётся в границах поля. При превышении лимита игрок может ввести ставку заново.</p></div><div><h4>Получили</h4><p>Цифры попадают на рамку. Программа принимает всю строку за команду <code>0</code> и возвращает игрока в меню.</p></div></div>
+<h4>Причина</h4><p>Терминал печатал все символы. После преобразования в число 50 нулей давали тот же результат, что и один ноль.</p>
+<h4>Исправление</h4><p>Программа читает клавиши по одной, выводит до 20 знаков и считает лишние. Если при нажатии Enter остались лишние символы, до преобразования дело не доходит.</p>
+<div class="proof"><h4>Повторная проверка · T-10 и T-11</h4><p>В окне от 72 × 25 после 50 нулей появилось «Слишком длинная ставка.». Поле осталось открытым, баланс и история не изменились. В окне 70 × 23 Release1 сначала просит увеличить окно. Это отдельная проверка запуска.</p></div>
+<div class="refs"><span><a href="https://github.com/knyazin47/belbet/pull/27">PR № 27</a> · <a href="https://github.com/knyazin47/belbet/issues/9">Задача № 9</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/input/input.cpp">Ограничение длины</a></span><a href="#bugs">↑ К списку ошибок</a></div>
+</article>
+<article id="br-06" class="defect">
+<div class="line"><strong>BR-06 &nbsp; / &nbsp; Панель управления</strong><span>✓ Исправлено и проверено</span></div>
+<h3>После проигрыша кнопки смещаются вправо</h3>
+<div class="versions">Смещение элементов &nbsp; · &nbsp; До <a href="https://github.com/knyazin47/belbet/commit/343b584">343b584</a> &nbsp; · &nbsp; Исправление <a href="https://github.com/knyazin47/belbet/commit/d6a5ee3">d6a5ee3</a></div>
+<h4>Как воспроизвести</h4><p>Экран результата «777». Перед раундом на балансе 25 фишек.</p><ol><li>Поставить 15 фишек. Для проверки нужен проигрыш, при котором все три цифры разные.</li><li>При остатке 10 проверить положение кнопок. Затем сравнить с экраном при нулевом балансе.</li></ol>
+<div class="compare"><div><h4>Ожидали</h4><p>Когда повтор недоступен, оставшиеся кнопки располагаются по центру панели.</p></div><div><h4>Получили</h4><p>«Новая ставка» и «В меню» занимают вторую и третью колонки. Слева остаётся пустое место.</p></div></div>
+<h4>Причина</h4><p>Координаты зависели от номера колонки. Скрытая кнопка «Повторить» по-прежнему занимала место в расчёте.</p>
+<h4>Исправление</h4><p>Функция <code>choices</code> суммирует ширину видимых кнопок и промежутков. Половина свободной ширины задаёт отступ слева.</p>
+<div class="proof"><h4>Повторная проверка · T-11</h4><p>В Wine при остатке 10 после ставки 15 отступы отличались на одну клетку. На Windows после проигрыша 90 из 100 обе кнопки были по центру. При нуле по центру осталась одна кнопка «В меню».</p></div>
+<div class="refs"><span><a href="https://github.com/knyazin47/belbet/pull/24">PR № 24</a> · <a href="https://github.com/knyazin47/belbet/issues/9">Задача № 9</a> · <a href="https://github.com/knyazin47/belbet/blob/main/src/cabinet/cabinet.cpp">Расчёт отступа</a></span><a href="#bugs">↑ К списку ошибок</a></div>
+</article>
+<article id="br-07" class="defect">
+<div class="line"><strong>BR-07 &nbsp; / &nbsp; Завершение игры</strong><span>✓ Исправлено и проверено</span></div>
+<h3>При выходе окно закрывается раньше, чем можно прочитать итог</h3>
+<div class="versions">Итоги недоступны &nbsp; · &nbsp; До <a href="https://github.com/knyazin47/belbet/commit/881098d">881098d</a> &nbsp; · &nbsp; Исправление <a href="https://github.com/knyazin47/belbet/commit/dfb26e0">dfb26e0</a></div>
+<h4>Как воспроизвести</h4><p>Windows 11. Окно консоли автоматически закрывается при завершении программы.</p><ol><li>Сыграть раунд и вернуться в главное меню.</li><li>Нажать <code>0</code> и попробовать прочитать итог сессии.</li></ol>
+<div class="compare"><div><h4>Ожидали</h4><p>Игрок видит итоговую сводку и сам решает, когда закрыть окно.</p></div><div><h4>Получили</h4><p>Сводка появляется на мгновение, затем окно закрывается.</p></div></div>
+<h4>Причина</h4><p>После вывода итогов программа сразу завершалась. Время показа зависело от настроек терминала.</p>
+<h4>Исправление</h4><p>После обычного выхода игра ждёт команду «Завершить» на итоговом экране. Если поток ввода уже закрыт, ждать клавишу нельзя.</p>
+<div class="proof"><h4>Повторная проверка · T-07</h4><p>На Windows первый <code>0</code> открыл сводку, второй завершил игру. Ctrl+Z в поле ставки завершил процесс с кодом 0 без ожидания. В Wine дополнительно проверили, что Enter и <code>1</code> оставляют сводку открытой.</p></div>
+<div class="refs"><span><a href="https://github.com/knyazin47/belbet/pull/33">PR № 33</a> · <a href="https://github.com/knyazin47/belbet/issues/9">Задача № 9</a></span><a href="#bugs">↑ К списку ошибок</a></div>
+</article>
+<article id="br-01" class="defect">
+<div class="line"><strong>BR-01 &nbsp; / &nbsp; Кошелёк</strong><span>✓ Исправлено и проверено</span></div>
+<h3>Компилятор не находит wallet.h</h3>
+<div class="versions">Блокирует сборку &nbsp; · &nbsp; До <a href="https://github.com/knyazin47/belbet/commit/fa0ca22">fa0ca22</a> &nbsp; · &nbsp; Исправление <a href="https://github.com/knyazin47/belbet/commit/0e75e41">0e75e41</a></div>
+<h4>Как воспроизвести</h4><p>Linux, C++17. Файловая система различает прописные и строчные буквы.</p><ol><li>После подключения кошелька открыть проект на такой системе.</li><li>Добавить <code>src</code> в путь поиска заголовков и скомпилировать <code>src/wallet/Wallet.cpp</code>.</li></ol>
+<div class="compare"><div><h4>Ожидали</h4><p>Компилятор находит заголовок кошелька в каталоге <code>src/wallet</code>.</p></div><div><h4>Получили</h4><p>Сборка прерывается на строке <code>#include &quot;wallet/wallet.h&quot;</code>.</p></div></div>
+<h4>Причина</h4><p>На диске файл назывался <code>Wallet.h</code>. В имени из директивы <code>#include</code> первая буква была строчной.</p>
+<h4>Исправление</h4><p>Переименовали файлы в <code>wallet.h</code> и <code>wallet.cpp</code>. Написание в коде и на диске совпадает.</p>
+<div class="proof"><h4>Повторная проверка · Сборка и T-02</h4><p>Модуль собрался с путём поиска <code>src</code>. При проверке кошелька списали весь баланс и вернули ту же сумму. Баланс восстановился.</p></div>
+<div class="refs"><span><a href="https://github.com/knyazin47/belbet/pull/1">PR № 1</a> · <a href="https://github.com/knyazin47/belbet/tree/main/src/wallet">Файлы кошелька</a></span><a href="#bugs">↑ К списку ошибок</a></div>
+</article>
+<article id="br-02" class="defect">
+<div class="line"><strong>BR-02 &nbsp; / &nbsp; Сессия</strong><span>✓ Исправлено и проверено</span></div>
+<h3>При подключении истории не определён тип Session</h3>
+<div class="versions">Блокирует сборку &nbsp; · &nbsp; До <a href="https://github.com/knyazin47/belbet/commit/f544f6f">f544f6f</a> &nbsp; · &nbsp; Исправление <a href="https://github.com/knyazin47/belbet/commit/24b3c50">24b3c50</a></div>
+<h4>Как воспроизвести</h4><p>C++17, интеграция модуля сессии 15 декабря.</p><ol><li>Подключить <code>session/session.h</code> с путём поиска <code>src</code>.</li><li>Внутри <code>main</code> создать объект <code>Session s;</code> и вызвать <code>s.reset();</code>. Собрать программу.</li></ol>
+<div class="compare"><div><h4>Ожидали</h4><p>Объект создаётся. Вызов <code>reset()</code> очищает его историю и счётчики.</p></div><div><h4>Получили</h4><p>Компилятор не находит объявление типа <code>Session</code>. Запустить проверку истории нельзя.</p></div></div>
+<h4>Причина</h4><p>В заголовке были только отдельные функции, в том числе <code>sessionReset()</code>. Остальной код уже обращался к объекту.</p>
+<h4>Исправление</h4><p>Объявили класс <code>Session</code>. Массив истории, счётчики и методы работы с ними теперь принадлежат конкретной сессии.</p>
+<div class="proof"><h4>Повторная проверка · Сборка и T-05</h4><p>После 21 раунда счётчик показал 21, история сохранила последние 20 записей. Сброс одной сессии не затронул другую. На 5000 раундах результаты расчёта до и после переноса в класс совпали.</p></div>
+<div class="refs"><span><a href="https://github.com/knyazin47/belbet/pull/13">PR № 13</a> · <a href="https://github.com/knyazin47/belbet/blob/main/docs/modules/session.md#%D1%80%D0%B5%D0%B7%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%82%D1%8B-%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B8">Протокол модуля</a></span><a href="#bugs">↑ К списку ошибок</a></div>
+</article>
+<article id="br-03" class="defect">
+<div class="line"><strong>BR-03 &nbsp; / &nbsp; Проект Visual Studio</strong><span>✓ Исправлено и проверено</span></div>
+<h3>Visual Studio 2026 требует старый набор инструментов</h3>
+<div class="versions">Блокирует сборку &nbsp; · &nbsp; До <a href="https://github.com/knyazin47/belbet/commit/6eb08f3">6eb08f3</a> &nbsp; · &nbsp; Исправление <a href="https://github.com/knyazin47/belbet/commit/838a699">838a699</a></div>
+<h4>Как воспроизвести</h4><p>Windows 11, Visual Studio 2026 с компонентами C++ и набором v145. Набор v143 не установлен.</p><ol><li>Открыть <code>Belbet.sln</code> и выбрать <code>Debug | x64</code>.</li><li>Выполнить команду «Собрать решение».</li></ol>
+<div class="compare"><div><h4>Ожидали</h4><p>Проект собирается установленными средствами Visual Studio 2026.</p></div><div><h4>Получили</h4><p>Среда запрашивает v143 для Visual Studio 2022. Сборка останавливается до запуска игры.</p></div></div>
+<h4>Причина</h4><p>В проекте жёстко задали <code>PlatformToolset</code> со значением <code>v143</code>. При попытке просто убрать эту настройку среда показывала «Visual Studio 2010».</p>
+<h4>Исправление</h4><p>Выбор набора связали с версией Visual Studio. Для версии 18.0, то есть Visual Studio 2026, проект выбирает <code>v145</code>.</p>
+<div class="proof"><h4>Повторная проверка · Сборка x64</h4><p>19 декабря на ноутбуке с Windows 11 собрали Debug и Release. Готовый Release EXE запустился из проводника.</p></div>
+<div class="refs"><span><a href="https://github.com/knyazin47/belbet/pull/21">PR № 21</a> · <a href="https://github.com/knyazin47/belbet/issues/9">Задача № 9</a> · <a href="https://github.com/knyazin47/belbet/blob/main/Belbet.vcxproj">Настройки сборки</a></span><a href="#bugs">↑ К списку ошибок</a></div>
+</article>
+<article id="br-08" class="defect">
+<div class="line"><strong>BR-08 &nbsp; / &nbsp; Подключение консоли</strong><span>✓ Исправлено и проверено</span></div>
+<h3>Сборка останавливается на console/console.h</h3>
+<div class="versions">Блокирует сборку &nbsp; · &nbsp; До <a href="https://github.com/knyazin47/belbet/commit/7902ee7">7902ee7</a> &nbsp; · &nbsp; Исправление <a href="https://github.com/knyazin47/belbet/commit/67b8188">67b8188</a></div>
+<h4>Как воспроизвести</h4><p>Чистая копия проекта, Linux x64, Zig C++ 0.14.1, стандарт C++17.</p><ol><li>Открыть терминал в корне проекта.</li><li>Проверить точку входа командой <code>zig c++ -std=c++17 -Isrc -fsyntax-only src/main.cpp</code>.</li></ol>
+<div class="compare"><div><h4>Ожидали</h4><p>Компилятор находит заголовок консоли через каталог <code>src</code> и продолжает проверку.</p></div><div><h4>Получили</h4><p>Компилятор останавливается с сообщением <code>fatal error: 'console/console.h' file not found</code>.</p></div></div>
+<h4>Причина</h4><p>Файлы <code>console.h</code> и <code>console.cpp</code> лежали прямо в <code>src</code>. Точка входа и проект Visual Studio ожидали их в <code>src/console/</code>.</p>
+<h4>Исправление</h4><p>Привели расположение файлов в соответствие с путями подключения, удалили дубликаты. При сборке консоли также потребовался заголовок костей, который вошёл в проект через PR № 15.</p>
+<div class="proof"><h4>Повторная проверка · Общая сборка</h4><p>После объединения модулей общая сборка прошла. В финальной версии команда собрала Debug x64 и Release x64 и запустила приложение на Windows 11.</p></div>
+<div class="refs"><span><a href="https://github.com/knyazin47/belbet/issues/17">Задача № 17</a> · <a href="https://github.com/knyazin47/belbet/pull/15">PR № 15</a> · <a href="https://github.com/knyazin47/belbet/pull/19">PR № 19</a> · <a href="https://github.com/knyazin47/belbet/issues/9">Задача № 9</a></span><a href="#bugs">↑ К списку ошибок</a></div>
+</article>
 <a class="back" href="#top">↑ К оглавлению</a></section>
 </main>
 <footer>Belbet · Лабораторная работа № 12 · <a href="https://github.com/knyazin47/belbet">Репозиторий проекта</a></footer>
